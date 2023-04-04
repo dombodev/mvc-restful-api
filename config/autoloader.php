@@ -7,33 +7,12 @@ class Autoloader
 {
     public static function autoloadClasses()    
     {    
-        spl_autoload_register(function ($class) {
-            // Set accordingly to your server configuration
-            $rootPath = $_SERVER['DOCUMENT_ROOT'] .  'api2/';
-                    
-            $dirs =  array(
-                $rootPath.'classes/',
-                // $rootPath.'api/',
-                // $rootPath.'classes/interfaces/'
-            );
-            var_dump($dirs);
-        
-        
-            foreach ($dirs as $dir) {
-                if (file_exists($dir.$class.'.php')){ // no-namespaces        
-                    require_once($dir . $class .  '.php');
-                    var_dump($dir . ' - ' . $class . ' - '. '.php');
-                }else{ // namespaces    
-                    $namespaceAsArray =  explode('\\', $class);
+        // Front Controller location. Adjust accordingly to your server configurantion in /www (ex: project/public/index)
+        spl_autoload_register(function ($class) {  
+            $file = str_replace('\\', '/', $class).'.php';  // class | namespace                   
             
-                    $theClass =  end($namespaceAsArray) .  '.php';
-            
-                    // var_dump($dir . ' - ' . $class . ' - '. '.php');
-            
-                    if( file_exists( $dir . $theClass ) ){    
-                        require_once($dir . $theClass);
-                    }    
-                }
+            if (file_exists(dirname(__DIR__) . '/' . $file)) {
+                require_once(dirname(__DIR__) . '/' . $file);
             }
         });
     }

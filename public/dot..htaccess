@@ -1,0 +1,27 @@
+# Turn the Apache RewriteEngine On
+
+# DirectoryIndex index.php
+#Options +FollowSymLinks -MultiViews
+
+RewriteEngine On
+# RewriteBase /var/www/html/training/api/tasks/
+#  RewriteBase /training/api/tasks/
+
+# Add Rules to ignore loading any file | directory | symbolic-links
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-l
+
+# For any url to run index.php + [L] to stop processing
+# RewriteRule . index.php [L]
+
+# // specific end after the url
+#RewriteRule ^about$ about.html [NC] 
+
+# any naming { . } after the url {api/tasks/$boom  } will attmept to load the ==> index.php
+RewriteRule . index.php [L] 
+
+# Apache Authorization header setup : SetEnvIf with the name of the header (Authorization) +  (.*) - any char + HTTP_AUTHORIZATION env variable to same value
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+

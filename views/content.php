@@ -44,6 +44,13 @@
             </button>
           </form>
           <!-- Form end -->
+
+            <!-- Result Display -->
+          <div class="result" style="color:grey">
+            <p> Results </p>
+          </div>
+
         </div>
       </div>
+
     </div>
