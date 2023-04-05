@@ -2,7 +2,7 @@
 namespace Classes;
 class View
 {
-    protected string $viewDirectory;
+    private string $viewDirectory;
 
     public function __construct()
     {
@@ -34,14 +34,31 @@ class View
                     echo $ex->getMessage();
                 }
             break;
+            case 'error':
+                require($this->viewDirectory.'/error/header.php');
+                require($this->viewDirectory.'/error/error.php');
+                require($this->viewDirectory.'/error/footer.php');
+
+            break;
+
             // default: '':
             // break;
         }
     }
 
-    protected function checkFileExist()
-    {
+    // protected function checkFileExist()
+    // {
 
+    // }
+
+    public function renderTemplate($template, $data = [])
+    {   
+        // var_dump($data); exit;
+        // echo $resource;//
+        // Pass the data to the template?
+        require($this->viewDirectory.'table/header.php');
+        require($this->viewDirectory.'table/table.php');
+        require($this->viewDirectory.'table/footer.php');
     }
 }
 

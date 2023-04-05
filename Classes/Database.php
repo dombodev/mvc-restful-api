@@ -21,7 +21,7 @@ class Database
         $this->password = $password;
     }
 
-    public function getConnection(): ?\PDO
+    private function getConnection(): ?\PDO
     {
         if( $this->connection === null ){
             $dsn = "mysql:host={$this->host};dbname={$this->database};charset=utf8";
@@ -37,15 +37,25 @@ class Database
 
     }
 
-    public function test()
+    public function getUsers()
     {
         $sql = "SELECT * FROM users";
 
-        $connection = $this->getConnection()->query($sql);
-        $connection->execute();
+        $stmt = $this->getConnection()->query($sql);
+        $stmt->execute();
 
-        return json_encode($connection->fetchAll());
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
+    }
+
+    public function getMovies()
+    {
+        $sql = "SELECT * FROM movies";
+
+        $stmt = $this->getConnection()->query($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 }
 
