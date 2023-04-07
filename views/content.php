@@ -30,12 +30,12 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="rest_form_resource">Resource type:</label>
+              <label for="rest_form_resource">Resource Data type:</label>
               <!-- <input type="text" class="form-control resource my-2" id="resource" placeholder="Recource type..." name="resource"/> -->
               <select class="form-select my-2" aria-label="Resource type" id="rest_form_resource" name="rest_form_resource" >
                 <option value="">Choose an option</option>              
-                <option value="1">Users</option>
-                <option value="2">Movies</option>
+                <option value="users">Users</option>
+                <option value="movies">Movies</option>
               </select>
             </div>
             <div class="form-group">
@@ -43,7 +43,7 @@
               <input type="text" class="form-control resource my-2" id="rest_form_resource_id" placeholder="Recource id" name="rest_form_resource_id"/>
             </div>
 
-            <button type="submit" name="submit" class="btn btn-primary btn-customized mt-4">
+            <button type="submit" name="submit" value="submit" class="btn btn-primary btn-customized mt-4">
               Make Request
             </button>
           </form>
