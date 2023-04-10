@@ -3,7 +3,7 @@
 <body class="large-screen">
   <div class="wrap">
     <!-- TODO: apply to main conten block and inherit elsewhere   Home Button -->
-  <a class="btn btn-primary" href="http://training.local/api2/public/index.php" role="button">Home</a>
+  <a class="btn btn-primary" href="http://training.local/api2/public/index.php" role="button" target="_self">Home</a>
     <div class="btn-toolbar buttons">
       <div class="btn-group">
         <button id="desktop" class="btn btn-primary">

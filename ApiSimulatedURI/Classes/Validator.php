@@ -1,18 +1,14 @@
 <?php
 namespace ApiSimulatedURI\Classes;
 
+session_start(); // Start the session
 class Validator
 {
-    public function __construct()
-    {
-
-    }    
-
     public static function validateForm(array $request) : ?array
     {
         unset($request['submit']);
         $validated = [];
-
+        // var_dump($request);
         foreach($request as $input => $value){
             $value = htmlspecialchars($value);
 
@@ -24,7 +20,7 @@ class Validator
                     }
                     $validated[$input] = $value;
                 }else if ($input == 'rest_form_action'){
-                    $legalAction = in_array($value, ['list', 'list_id', 'save', 'update', 'delete']);
+                    $legalAction = in_array($value, ['collection', 'collection_id', 'save', 'update', 'delete']);
                     if (!$legalAction){
                         throw new \Exception("Invalid value for $input");
                     }
@@ -41,15 +37,42 @@ class Validator
                         throw new \Exception("Invalid value for $input");
                     }
                     $validated[$input] = $value;
+                }else if ($input == 'csrf_token'){
+                    $legalCSRFToken = self::checkCSRFToken($value);
+                    if (!$legalCSRFToken){
+                        throw new \Exception("Invalid value for $input");
+                    }
+                    $validated[$input] = $value;
                 }
             }catch(\Exception $ex){
                 echo $ex->getMessage();
                 return null;
-            }            
-            
+            }                        
             // $validated[$input] = $value;
         }
-
         return $validated;
+    }
+
+    /**
+     * Set the csrf bin2hex token value for the current user session
+     * @return mixed
+     */
+    public static function setCSRFToken()
+    {        
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+
+    /**
+     * Check the CSRF token validity
+     */
+    public static function checkCSRFToken($token)
+    {
+        if (!isset($_SESSION['csrf_token']) || $_SESSION['csrf_token'] !== $token ){
+            return false;
+        }
+        return $_SESSION['csrf_token'];
     }
 }

@@ -40,7 +40,6 @@ class View
                 require($this->viewDirectory.'/error/footer.php');
 
             break;
-
             // default: '':
             // break;
         }

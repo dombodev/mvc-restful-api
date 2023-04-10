@@ -5,22 +5,24 @@ namespace ApiSimulatedURI\Classes;
 use Classes\Database;
 use Classes\Environment;
 
-use ApiSimulatedURI\Classes\Validator;
+// use ApiSimulatedURI\Classes\Validator;
+use ApiSimulatedURI\Classes\Request;
 
 class ApiController
 {
     private Database $model;    
     private Environment $environment;
     // private Validator $validator;
+    private Request $request;
 
     public function __construct()
     {
         $this->environment = new Environment();
         $env = $this->environment->getEnvAsArray();
 
-        $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
-        
-        // $this->validator = new Validator();        
+        $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);     
+
+        $this->request = new Request();
     }
 
     /**
@@ -28,34 +30,39 @@ class ApiController
      * @param array $requestData 
      * @return 
      */
-    public function processFormRequest(array $requestData)
+    public function processRequest(array $requestData)
     {
-        // var_dump($requestData, $this->validator);
-        $validatedForm = Validator::validateForm($requestData);
-        var_dump($validatedForm);
-        // TODO: Sanitize and validate the request data
-        // TODO: Filter the input data based on the request type GET - list only, POST - save data etc...
-        if($validatedForm === null){
-            return http_response_code(405);            
-        }
+        // echo 'processing';
+        // var_dump($requestData);
 
-        // switch($)
-        // {
-
-        // }
-
+        // Process the request
          try {
             switch($requestData['rest_form_action']){
-                case 'list':
-                    echo 'list';
-                    $movies = $this->model->getMovies();
-                    return $movies;
+                case 'collection':
+                    // echo 'collection';
+                    $collection = $this->model->getMovies();
+                    if($requestData['rest_form_resource'] == 'users'){
+                        $collection = $this->model->getUsers();                        
+                    }
+                    // TODO: here continue with the Request class implementation
+                    var_dump($this->request);
+                    http_response_code(200);
+                    return $collection;
                     // $this->view->renderTemplate($movies);
                     break;
-                case 'list_id': 
-                    echo 'list id';
-                    break;                
-                default:
+                case 'collection_id': 
+                    echo 'collection id';
+                    break;
+                case 'save': 
+                    echo 'save';
+                    break;  
+                case 'update': 
+                    echo 'update';
+                    break;  
+                case 'delete': 
+                    echo 'delete';
+                    break;  
+             default:
                     throw new \Exception("Action type not allowed");
                 }
             }catch(\Exception $ex){

@@ -2,8 +2,11 @@
 namespace Classes;
 
 use Classes\View;
-use ApiSimulatedURI\Classes\ApiController;
 
+use ApiSimulatedURI\Classes\ApiController;
+use ApiSimulatedURI\Classes\Validator;
+
+session_start(); // Session start
 class AppController
 {
     private View $view;    
@@ -12,6 +15,7 @@ class AppController
     {   
         $this->view = new View();
         $this->apiController = new ApiController();
+        Validator::setCSRFToken();
     }
 
     /**
@@ -22,14 +26,19 @@ class AppController
 
     public function handleRequest(string $uri = '')
     {
+        // var_dump($_SESSION, $requestData, $this->validator);
         if ( $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit']) && $_POST['submit'] == 'submit') {
-            // API request
-            $apiResponse = $this->apiController->processFormRequest($_POST);
-            if( http_response_code() == 405){
+            // Validate the form before sending to the API
+            $validatedForm = Validator::validateForm($_POST);
+            // var_dump($validatedForm);
+            if( $validatedForm === null){
                 echo $this->view->render('error');
-
+                exit();
             }
-            // var_dump($apiResponse);
+            // API request
+            $apiResponse = $this->apiController->processRequest($validatedForm);
+            // var_dump(http_response_code(), $apiResponse, get_headers("http://training.local/api2/public/index.php"));
+            // TODO: based on the response make dynamic view rendering
             $this->view->renderTemplate('table', $apiResponse);
         }else{
             echo $this->view->render('home');

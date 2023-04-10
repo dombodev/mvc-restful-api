@@ -22,8 +22,8 @@
               <!-- <input type="text" class="form-control request my-2" id="request" placeholder="Request type..." name="request"/> -->
               <select class="form-select my-2" aria-label="Request type" id="rest_form_action" name="rest_form_action" >
                 <option value="">Choose an option</option>
-                <option value="list">View collection</option>
-                <option value="list_id">View Resource ID</option>
+                <option value="collection">View collection</option>
+                <option value="collection_id">View Resource ID</option>
                 <option value="save">Save Resource</option>
                 <option value="update">Update Resource</option>
                 <option value="delete">Delete Resource</option>
@@ -42,6 +42,9 @@
               <label for="rest_form_resource_id">Resource identifier:</label>
               <input type="text" class="form-control resource my-2" id="rest_form_resource_id" placeholder="Recource id" name="rest_form_resource_id"/>
             </div>
+            <input type="hidden" class="form-control resource my-2" id="csrf_token" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>"/>
+            
+
 
             <button type="submit" name="submit" value="submit" class="btn btn-primary btn-customized mt-4">
               Make Request
