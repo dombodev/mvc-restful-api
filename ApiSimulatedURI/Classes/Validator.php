@@ -10,6 +10,7 @@ class Validator
         $validated = [];
         // var_dump($request);
         foreach($request as $input => $value){
+            // TODO: validate filter_var
             $value = htmlspecialchars($value);
 
             try{
@@ -70,7 +71,7 @@ class Validator
      */
     public static function checkCSRFToken($token)
     {
-        if (!isset($_SESSION['csrf_token']) || $_SESSION['csrf_token'] !== $token ){
+        if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token) ){
             return false;
         }
         return $_SESSION['csrf_token'];
