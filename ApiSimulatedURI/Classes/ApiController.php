@@ -20,8 +20,7 @@ class ApiController
         $this->environment = new Environment();
         $env = $this->environment->getEnvAsArray();
 
-        $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);     
-
+        $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
         $this->request = new Request();
     }
 
@@ -34,6 +33,9 @@ class ApiController
     {
         // echo 'processing';
         // var_dump($requestData);
+        
+        $result = $this->request->execute($requestData);
+        // var_dump($result);
 
         // Process the request
          try {
@@ -95,6 +97,71 @@ class ApiController
         //     // var_dump('elsse case'); exit;
         //     // $this->view->showHome();
         //     echo $this->view->render('home');
+    }
+
+    /**
+     * Check the form input for request type
+     */
+    // private function checkRequestType(string $requestType)
+    // {
+    //     $allowedTypes = array('GET', 'POST', 'DELETE', 'PUT');
+    //     if (!in_array($requestType, $allowedTypes)){
+    //         return null;
+    //     }
+
+    //     return $requestType;
+    // }
+
+    /**
+     * Prepare the cURL handler
+     * 
+     */
+    private function prepareCurlRequest()
+    {
+        $curlHandle = curl_init();
+
+        //INFO:  use env variable?
+        $apiUrl = 'http://www.training.local/api2/ApiSumulatedURI/index.php';
+
+        // optional cURL header to send with our request
+        $headers = array(
+            // "Authorization: Client-ID bqOW0iZCklYbfAEm-hB1w7IYuXwV2jGgbxAXVJlurn8", // unsplash
+            // "User-Agent: doychin",
+            "Accept: application/json",
+            // "Authorization: Bearer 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",
+        );
+
+        // body which may be attached to the curl setopt command
+        $payload = json_encode([
+            'name' => 'New Test Api Repo Creation',
+            'description' => 'Dummy Description',
+        ]);
+
+        // callback function triggered with curl_setopt_array => CURLOPT_HEADERFUNCTION with passed headerResponse received....
+        // $responseHeaders[] - will receive full response headers
+        $responseHeaders = [];
+        $headerCallback = function($curlHandle, $headerResponse) use(&$responseHeaders) {
+            $length = strlen($headerResponse);
+
+            $responseHeaders[] = $headerResponse;
+
+            return $length;
+        };
+
+        // set the defalt options for the curl as an array
+        curl_setopt_array($curlHandle, [
+            CURLOPT_URL => $apiUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => $headers,
+            // CURLOPT_HEADER => true // add header to the reponse body ; FAIL if setted up,  the response => null
+            // CURLOPT_HEADERFUNCTION => $headerCallback,
+            CURLOPT_USERAGENT => 'doychin', // user agent,
+            CURLOPT_CUSTOMREQUEST => "POST", // set custom request method
+            CURLOPT_POSTFIELDS  => $payload
+        ]);
+
+        $result = curl_exec($curlHandle);
+
     }
 
 
