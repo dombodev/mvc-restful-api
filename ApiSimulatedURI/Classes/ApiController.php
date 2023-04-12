@@ -6,14 +6,14 @@ use Classes\Database;
 use Classes\Environment;
 
 // use ApiSimulatedURI\Classes\Validator;
-use ApiSimulatedURI\Classes\Request;
+// use ApiSimulatedURI\Classes\Request;
 
 class ApiController
 {
     private Database $model;    
     private Environment $environment;
     // private Validator $validator;
-    private Request $request;
+    // private Request $request;
 
     public function __construct()
     {
@@ -21,9 +21,13 @@ class ApiController
         $env = $this->environment->getEnvAsArray();
 
         $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
-        $this->request = new Request();
+        // $this->request = new Request();
     }
 
+    // public function test()
+    // {
+    //     echo "Testing";
+    // }
     /**
      * Process the form request and return the response from the api request
      * @param array $requestData 
@@ -31,34 +35,64 @@ class ApiController
      */
     public function processRequest(array $requestData)
     {
+        // return ($_SERVER['REQUEST_METHOD']);
         // echo 'processing';
-        // var_dump($requestData);
+        // print_r($requestData);
         
-        $result = $this->request->execute($requestData);
+        // $result = $this->request->execute($requestData);
         // var_dump($result);
 
-        // Process the request
+        ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API
          try {
-            switch($requestData['rest_form_action']){
-                case 'collection':
-                    // echo 'collection';
+            switch ($_SERVER['REQUEST_METHOD']) {
+                case 'GET':
+                    switch ($requestData['action']) {
+                        case 'collection': 
+                            switch ($requestData['resource']) {
+                                case 'users': 
+                                    $collection = $this->model->getUsers();
+                                    http_response_code(200);
+                                    return json_encode($collection);
+                                    break;
+                                case 'movies': 
+                                    $collection = $this->model->getMovies();
+                                    http_response_code(200);
+                                    return json_encode($collection);
+                                    break;
+                            }
+                            echo 'collection id';
+                            break;
+                        case 'collection_id': 
+                            echo 'collection id';
+                            break;
+                        case 'save': 
+                            echo 'collection id';
+                            break;
+                        case 'update': 
+                            echo 'collection id';
+                            break;
+                        case 'delete': 
+                            echo 'collection id';
+                            break;
+                            
+                    }
                     $collection = $this->model->getMovies();
                     if($requestData['rest_form_resource'] == 'users'){
                         $collection = $this->model->getUsers();                        
                     }
                     // TODO: here continue with the Request class implementation
-                    var_dump($this->request);
+                    // var_dump($this->request);
                     http_response_code(200);
                     return $collection;
                     // $this->view->renderTemplate($movies);
                     break;
-                case 'collection_id': 
+                case 'POST': 
                     echo 'collection id';
                     break;
-                case 'save': 
+                case 'PUT': 
                     echo 'save';
                     break;  
-                case 'update': 
+                case 'DELETE': 
                     echo 'update';
                     break;  
                 case 'delete': 

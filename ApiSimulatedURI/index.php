@@ -1,3 +1,21 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
-echo "API Receiving Endpoint";
+// Autoload our classes/namespaces
+require('../config/autoloader.php');
+Autoloader::autoloadClasses();
+
+// Use API objects list
+use ApiSimulatedURI\Classes\ApiController;
+
+$requestData = (array) json_decode(file_get_contents('php://input'), true);
+// print_r($data);
+
+$apiController = new ApiController();
+$responseData = $apiController->processRequest($requestData);
+
+// var_dump($responseData);
+echo $responseData;
+// echo "API Receiving Endpoint";
+// echo json_encode(["api" => "API Receiving Endpoint"]);
