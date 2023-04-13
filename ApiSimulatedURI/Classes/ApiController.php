@@ -4,6 +4,7 @@ namespace ApiSimulatedURI\Classes;
 // use Classes\View;
 use Classes\Database;
 use Classes\Environment;
+use ApiSimulatedURI\Classes\ResourceFactory;
 
 // use ApiSimulatedURI\Classes\Validator;
 // use ApiSimulatedURI\Classes\Request;
@@ -60,44 +61,28 @@ class ApiController
                                     return json_encode($collection);
                                     break;
                             }
-                            echo 'collection id';
-                            break;
+                        break;
                         case 'collection_id': 
-                            echo 'collection id';
-                            break;
-                        case 'save': 
-                            echo 'collection id';
-                            break;
-                        case 'update': 
-                            echo 'collection id';
-                            break;
-                        case 'delete': 
-                            echo 'collection id';
-                            break;
-                            
+                            $collection_id = $this->model->getById($requestData['resource'], $requestData['id']);
+                            http_response_code(200);
+                            return json_encode($collection_id);
+                        break;
                     }
-                    $collection = $this->model->getMovies();
-                    if($requestData['rest_form_resource'] == 'users'){
-                        $collection = $this->model->getUsers();                        
-                    }
-                    // TODO: here continue with the Request class implementation
-                    // var_dump($this->request);
-                    http_response_code(200);
-                    return $collection;
-                    // $this->view->renderTemplate($movies);
-                    break;
                 case 'POST': 
-                    echo 'collection id';
+                    // echo 'collection id'; case 'save': 
+                            // Create mock resource
+                    $mockResource = (array) new ResourceFactory($requestData['resource']);
+                    // var_dump($mockResource);exit;
+                    $this->model->save($mockResource);
+                    exit;
+                    // echo 'collection id';
                     break;
                 case 'PUT': 
                     echo 'save';
                     break;  
                 case 'DELETE': 
                     echo 'update';
-                    break;  
-                case 'delete': 
-                    echo 'delete';
-                    break;  
+                    break;
              default:
                     throw new \Exception("Action type not allowed");
                 }

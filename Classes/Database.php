@@ -37,6 +37,7 @@ class Database
 
     }
 
+    // TODO: SPLIT LOGIC into both models
     public function getUsers()
     {
         $sql = "SELECT * FROM users";
@@ -56,6 +57,23 @@ class Database
         $stmt->execute();
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function getById($resource, int $id)
+    {
+        $sql = "SELECT * FROM $resource WHERE id=:id";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function save($resource)
+    {
+        var_dump( $resource);
     }
 }
 

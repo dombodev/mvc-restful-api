@@ -9,13 +9,15 @@ Autoloader::autoloadClasses();
 // Use API objects list
 use ApiSimulatedURI\Classes\ApiController;
 
+// Accept the request
 $requestData = (array) json_decode(file_get_contents('php://input'), true);
 // print_r($data);
 
+// Handle the request
 $apiController = new ApiController();
 $responseData = $apiController->processRequest($requestData);
 
-// var_dump($responseData);
+// Return the response
 echo $responseData;
 // echo "API Receiving Endpoint";
 // echo json_encode(["api" => "API Receiving Endpoint"]);
