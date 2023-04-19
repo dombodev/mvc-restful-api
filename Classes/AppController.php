@@ -42,7 +42,7 @@ class AppController
 
             ### API request to ApiSimulatedURI/indeex, via the Request object => then use the ApiController for routing ? 
             $apiResponse = $this->request->execute($validatedForm);
-            print_r($apiResponse);
+            var_dump($apiResponse);
 
             // $apiResponse = $this->apiController->processRequest($validatedForm);
             // var_dump(http_response_code(), $apiResponse, get_headers("http://training.local/api2/public/index.php"));

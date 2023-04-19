@@ -73,7 +73,26 @@ class Database
 
     public function save($resource)
     {
-        var_dump( $resource);
+        // var_dump($resource instanceof \ApiSimulatedURI\Classes\User); exit;
+        // var_dump($resource->getMockedUser());exit;
+        if($resource instanceof \ApiSimulatedURI\Classes\User){
+            $userArr = $resource->getMockedUser();
+            $sql = "INSERT into users
+                     (first_name, last_name, email, gender, ip_address)
+                     VALUES (:first_name, :last_name, :email, :gender, :ip_address
+                     )";
+            $stmt = $this->getConnection()->prepare($sql);
+
+            $stmt->bindParam(':first_name', $userArr['first_name'], \PDO::PARAM_STR);
+            $stmt->bindParam(':last_name', $userArr['last_name'], \PDO::PARAM_STR);
+            $stmt->bindParam(':email', $userArr['email'], \PDO::PARAM_STR);
+            $stmt->bindParam(':gender', $userArr['gender'], \PDO::PARAM_STR);
+            $stmt->bindParam(':ip_address', $userArr['ip_address'], \PDO::PARAM_STR);
+
+            $stmt->execute();
+            return $stmt->rowCount();
+        }
+        // else if($resource instanceof \ApiSimulatedURI\Classes\Movies){
     }
 }
 

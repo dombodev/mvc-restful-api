@@ -71,17 +71,21 @@ class ApiController
                 case 'POST': 
                     // echo 'collection id'; case 'save': 
                             // Create mock resource
-                    $mockResource = (array) new ResourceFactory($requestData['resource']);
+                    // $mockResource = new ResourceFactory($requestData['resource']);
+                    $mockResource = ResourceFactory::createMockObject($requestData['resource']);
                     // var_dump($mockResource);exit;
                     $this->model->save($mockResource);
-                    exit;
-                    // echo 'collection id';
+                    http_response_code(200);
+                    return json_encode([
+                        'resource' => $requestData['resource'],
+                        'created' => $this->model->save($mockResource)]
+                     );
                     break;
                 case 'PUT': 
-                    echo 'save';
+                    echo 'update';
                     break;  
                 case 'DELETE': 
-                    echo 'update';
+                    echo 'delete';
                     break;
              default:
                     throw new \Exception("Action type not allowed");
