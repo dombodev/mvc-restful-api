@@ -1,5 +1,8 @@
 <?php
 namespace Classes;
+
+use ApiSimulatedURI\Models\User;
+
 class Database
 {
     private $host;
@@ -73,9 +76,10 @@ class Database
 
     public function save($resource)
     {
+        // TODO: Implement the logic into the models, check for the $resource to search into the Model dir 
         // var_dump($resource instanceof \ApiSimulatedURI\Classes\User); exit;
-        // var_dump($resource->getMockedUser());exit;
-        if($resource instanceof \ApiSimulatedURI\Classes\User){
+        // var_dump($resource);exit;
+        if($resource instanceof \ApiSimulatedURI\Models\User){
             $userArr = $resource->getMockedUser();
             $sql = "INSERT into users
                      (first_name, last_name, email, gender, ip_address)
@@ -91,8 +95,63 @@ class Database
 
             $stmt->execute();
             return $stmt->rowCount();
+        }else if($resource instanceof \ApiSimulatedURI\Models\Movie){
+            $movieArr = $resource->getMockedMovie();
+            $sql = "INSERT into movies
+                     (name, country, info, year)
+                     VALUES 
+                     (:name, :country, :info, :year)";
+            $stmt = $this->getConnection()->prepare($sql);
+
+            $stmt->bindParam(':name', $movieArr['name'], \PDO::PARAM_STR);
+            $stmt->bindParam(':country', $movieArr['country'], \PDO::PARAM_STR);
+            $stmt->bindParam(':info', $movieArr['info'], \PDO::PARAM_STR);
+            $stmt->bindParam(':year', $movieArr['year'], \PDO::PARAM_STR);
+
+            $stmt->execute();
+            return $stmt->rowCount();
         }
-        // else if($resource instanceof \ApiSimulatedURI\Classes\Movies){
+    }
+
+    public function update($resource, $id)
+    {
+        // var_dump($resource, $id);
+        $sql = "SELECT * FROM $resource WHERE id = :id";
+        
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
+        // print_r($id);
+        if(!empty($resourceId)){
+            // Based on the request $resource get instance of the class
+            $updateResourceObj = ucfirst(substr($resource, 0, -1));
+            $updateResourceObj = '\ApiSimulatedURI\Models\\'.$updateResourceObj; //TODO: fix loading dymamically
+            $obj = new $updateResourceObj();
+            $obj->mockerUpdate();
+            $updatedObj = $obj->getMockedUpdatedUser();
+            
+            list('first_name' => $first_name, 'last_name' => $last_name, 'email' => $email, 'gender' => $gender, 'ip_address' => $ip_address) = $updatedObj;
+            // var_dump($gender);exit;
+
+            // HERE
+            if(!empty($updatedObj)){
+                $sql = "UPDATE $resource 
+                        SET first_name = $first_name
+                        WHERE id=$id";
+
+                $rowCount = $this->getConnection()->exec($sql);
+
+                return $rowCount;
+            }
+
+            // print_r($updatedObj);exit;
+        }
+
+
+        // TODO: Also move to the model classes
+
     }
 }
 

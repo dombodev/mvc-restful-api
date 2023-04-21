@@ -45,6 +45,16 @@ class Request
         //INFO:  use env variable & set .htaccess?
         $apiUrl = 'http://training.local/api2/ApiSimulatedURI/index.php';
 
+        // TODO: handle the {/$id} included requests to modify the url endpoint
+        // TODO: modify the endpoint based on the resource and the id 
+        // Add the {$resource} to thr uri
+        $apiUrl .= '/'.$parameters['resource']; 
+
+        // Add the {$id} to the uri
+        if($parameters['id'] != null){
+            $apiUrl .= '/'. $parameters['id'];
+        }
+
         // optional cURL header to send with our request
         $headers = array(
             // "Authorization: Client-ID bqOW0iZCklYbfAEm-hB1w7IYuXwV2jGgbxAXVJlurn8", // unsplash

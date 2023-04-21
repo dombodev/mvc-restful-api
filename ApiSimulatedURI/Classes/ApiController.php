@@ -36,12 +36,14 @@ class ApiController
      */
     public function processRequest(array $requestData)
     {
-        // return ($_SERVER['REQUEST_METHOD']);
-        // echo 'processing';
         // print_r($requestData);
-        
-        // $result = $this->request->execute($requestData);
-        // var_dump($result);
+        // var_dump(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), $_SERVER['REQUEST_METHOD']);
+        // Prepare the incoming request and sets the {id} and {resource}
+        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $pathParts = explode('/', $path);
+        $id = end($pathParts);
+        $resource = prev($pathParts);
+        // var_dump($id, $resource);
 
         ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API
          try {
@@ -82,7 +84,21 @@ class ApiController
                      );
                     break;
                 case 'PUT': 
-                    echo 'update';
+                    // print_r($requestData); exit;
+                    // TODO: catch the {$id} only, needs refactoring and server setup based on the DIR of the project
+                    // $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); // remove the query string from the requested url
+                    // $parts = explode('/', $path);
+                    // print_r($parts);
+                    // $id = $parts[4];    
+                    // TODO: refactor into model implementation, not DB
+                    $this->model->update($resource, $id);
+
+                    http_response_code(200);
+                    return json_encode([
+                        'resource' => $requestData['resource'],
+                        'updated' => $this->model->update($resource, $id)]
+                     );
+                    // echo 'update';
                     break;  
                 case 'DELETE': 
                     echo 'delete';

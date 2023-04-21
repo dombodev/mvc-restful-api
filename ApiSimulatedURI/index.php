@@ -11,7 +11,7 @@ use ApiSimulatedURI\Classes\ApiController;
 
 // Accept the request
 $requestData = (array) json_decode(file_get_contents('php://input'), true);
-// print_r($data);
+// print_r($requestData);
 
 // Handle the request
 $apiController = new ApiController();
