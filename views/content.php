@@ -6,6 +6,15 @@
             <h1 class="text-center mb-3">Make request to the API</h1>
             <!-- Input fields -->
             <div class="form-group">
+              <div class="form-group">
+                <label for="rest_form_resource" class="rest_form_resource" style="font-weight:bold">Resource Data type:</label>
+                <select class="form-select my-2" aria-label="Resource type" id="rest_form_resource" name="rest_form_resource" >
+                  <option value="">Choose an option</option>              
+                  <option value="users">Users</option>
+                  <option value="movies">Movies</option>
+                </select>
+              </div>
+              <hr class="rounded" style="border-top: 12px solid #bbb; border-radius: 5px;">
               <label for="rest_form_method">Request type:</label>
               <select class="form-select my-2" aria-label="Request type" id="rest_form_method" name="rest_form_method">
                 <option value="">Choose an option</option>
@@ -25,15 +34,7 @@
                 <option value="update">Update Resource</option>
                 <option value="delete">Delete Resource</option>
               </select>
-            </div>
-            <div class="form-group">
-              <label for="rest_form_resource">Resource Data type:</label>
-              <select class="form-select my-2" aria-label="Resource type" id="rest_form_resource" name="rest_form_resource" >
-                <option value="">Choose an option</option>              
-                <option value="users">Users</option>
-                <option value="movies">Movies</option>
-              </select>
-            </div>
+            </div>            
             <div class="form-group">
               <label for="rest_form_resource_id">Resource identifier:</label>
               <input type="text" class="form-control resource my-2" id="rest_form_resource_id" placeholder="Recource id" name="rest_form_resource_id"/>
@@ -47,8 +48,29 @@
           <!-- Form end -->
 
           <!-- Result Display -->
+          <!-- Make a dynamic table to view data from the API -->
         <div class="result" style="color:grey">
-          <p> Results </p>
+          <p> API Data Set Representation</p>
+          <table class="table" id="api-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Placeholder header</th>
+                <th scope="col">Placeholder header</th>
+                <th scope="col">Placeholder header</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#</td>
+                <td>Placeholder1 data</td>
+                <td>Placeholder2 data</td>
+                <td>Placeholder3 data</td>
+              </tr>             
+            </tbody>
+          </table>
+
+
         </div>
 
       </div>

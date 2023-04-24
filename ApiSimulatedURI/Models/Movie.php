@@ -27,4 +27,25 @@ class Movie
                 );
     }
 
+    public function mockerUpdate()
+    {        
+        $this->name ='new X User Dummy first name';
+        $this->country = 'new X User Dummy last name';
+        $this->info = 'new X User dummy gender';
+        $this->year = 'newXuser@example.com';
+        
+        return $this;
+    }
+
+    public function getMockedUpdatedMovie(): array
+    {
+        // $this->mocker();
+
+        return array('name' => $this->name,
+                    'country' => $this->country,
+                    'info' => $this->info,
+                    'year' => $this->year,
+                );
+    }
+
 }

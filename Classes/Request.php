@@ -9,10 +9,10 @@ class Request
         // $this->curl = self::makeCurlRequest();
     }
 
-    public function test()
-    {
-        return 'Success';
-    }
+    // public function test()
+    // {
+    //     return 'Success';
+    // }
 
     public function execute(array $requestData)
     {

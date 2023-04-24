@@ -3,6 +3,7 @@ namespace Classes;
 
 use ApiSimulatedURI\Models\User;
 
+// TODO: Move to the model implementation into each model class
 class Database
 {
     private $host;
@@ -55,7 +56,7 @@ class Database
     public function getMovies()
     {
         $sql = "SELECT * FROM movies";
-
+        
         $stmt = $this->getConnection()->query($sql);
         $stmt->execute();
 
@@ -135,23 +136,65 @@ class Database
             list('first_name' => $first_name, 'last_name' => $last_name, 'email' => $email, 'gender' => $gender, 'ip_address' => $ip_address) = $updatedObj;
             // var_dump($gender);exit;
 
-            // HERE
+            // TODO: separate the logic into the models
             if(!empty($updatedObj)){
                 $sql = "UPDATE $resource 
-                        SET first_name = $first_name
-                        WHERE id=$id";
+                        SET first_name = :first_name
+                        WHERE id= :id";
 
-                $rowCount = $this->getConnection()->exec($sql);
+                $stmt = $this->getConnection()->prepare($sql);
+                $stmt->bindParam(':first_name', $first_name, \PDO::PARAM_STR);
+                $stmt->bindParam(':id', $id);
+                $stmt->execute();
 
-                return $rowCount;
+                // $rowCount = $stmt->rowCount();
+                // var_dump($rowCount);
+                return true;
             }
 
             // print_r($updatedObj);exit;
         }
+    }
 
+    public function delete($resource, $id)
+    {
+        // var_dump($resource, $id);
+        $sql = "SELECT * FROM $resource WHERE id = :id";
+                
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
 
-        // TODO: Also move to the model classes
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
+        // print_r($id);
+        if(!empty($resourceId)){
+            // Based on the request $resource get instance of the class
+            $deleteResourceObj = ucfirst(substr($resource, 0, -1));
+            $deleteResourceObj = '\ApiSimulatedURI\Models\\'.$deleteResourceObj; //TODO: fix loading dymamically
+            // $obj = new $updateResourceObj();
+            // $obj->mockerUpdate();
+            // $updatedObj = $obj->getMockedUpdatedUser();
+            
+            // list('first_name' => $first_name, 'last_name' => $last_name, 'email' => $email, 'gender' => $gender, 'ip_address' => $ip_address) = $updatedObj;
+            // var_dump($gender);exit;
 
+            // TODO: separate the logic into the models
+            // if(!empty($updatedObj)){
+                $sql = "DELETE FROM $resource 
+                        WHERE id= :id";
+
+                $stmt = $this->getConnection()->prepare($sql);
+                // $stmt->bindParam(':first_name', $first_name, \PDO::PARAM_STR);
+                $stmt->bindParam(':id', $id);
+                $stmt->execute();
+
+                // $rowCount = $stmt->rowCount();
+                // var_dump($rowCount);
+                return true;
+            // }
+
+            // print_r($updatedObj);exit;
+        }
     }
 }
 

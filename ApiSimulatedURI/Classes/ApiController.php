@@ -34,9 +34,16 @@ class ApiController
      * @param array $requestData 
      * @return 
      */
-    public function processRequest(array $requestData)
+    public function processRequest(array $requestData, bool $ajax=false)
     {
-        // print_r($requestData);
+        // var_dump ($requestData);
+        if($ajax){
+            // TODO: handle ajax request for home page and
+            $result = $this->getAjaxData($requestData);
+            return $result;
+            exit;
+        }
+        // var_dump ($requestData);
         // var_dump(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), $_SERVER['REQUEST_METHOD']);
         // Prepare the incoming request and sets the {id} and {resource}
         $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -90,7 +97,7 @@ class ApiController
                     // $parts = explode('/', $path);
                     // print_r($parts);
                     // $id = $parts[4];    
-                    // TODO: refactor into model implementation, not DB
+                    // TODO: refactor into model implementation, not DB class
                     $this->model->update($resource, $id);
 
                     http_response_code(200);
@@ -101,7 +108,13 @@ class ApiController
                     // echo 'update';
                     break;  
                 case 'DELETE': 
-                    echo 'delete';
+                    $this->model->delete($resource, $id);
+                    http_response_code(200);
+                    return json_encode([
+                        'resource' => $requestData['resource'],
+                        'deleted' => $this->model->update($resource, $id)]
+                     );
+                    // echo 'delete';
                     break;
              default:
                     throw new \Exception("Action type not allowed");
@@ -109,47 +122,7 @@ class ApiController
             }catch(\Exception $ex){
                 echo $ex->getMessage();
             }
-            
-            // var_dump($requestData);
-            // if (isset($_GET['action'])) {
-        //     var_dump('asssssssssss'); exit;
-        //     switch ($_GET['action']) {
-        //         case 'list':
-        //             $movies = $this->model->getMovies();
-        //             $this->view->renderTemplate($movies);
-        //             break;
-        //         case 'create':
-        //             // if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        //             //     $name = $_POST['name'];
-        //             //     $description = $_POST['description'];
-        //             //     $this->model->createTask($name, $description);
-        //             //     header('Location: index.php?action=list');
-        //             // } else {
-        //             //     $this->view->showCreateForm();
-        //             // }
-        //             // break;
-        //         default:
-        //             $this->view->render('error');
-        //             //showError('Invalid action');
-        //     }
-        // } else {
-        //     // var_dump('elsse case'); exit;
-        //     // $this->view->showHome();
-        //     echo $this->view->render('home');
-    }
-
-    /**
-     * Check the form input for request type
-     */
-    // private function checkRequestType(string $requestType)
-    // {
-    //     $allowedTypes = array('GET', 'POST', 'DELETE', 'PUT');
-    //     if (!in_array($requestType, $allowedTypes)){
-    //         return null;
-    //     }
-
-    //     return $requestType;
-    // }
+    }   
 
     /**
      * Prepare the cURL handler
@@ -203,7 +176,23 @@ class ApiController
 
     }
 
-
+    protected function getAjaxData($requestData)
+    {
+        switch ($requestData['ajax']) {
+            case 'users': 
+                $collection = $this->model->getUsers();
+                return $collection;
+                // http_response_code(200);
+                // return json_encode($collection);
+                break;
+            case 'movies': 
+                $collection = $this->model->getMovies();
+                return $collection;
+                // http_response_code(200);
+                // return json_encode($collection);
+                break;
+        }
+    }
         
         
 }

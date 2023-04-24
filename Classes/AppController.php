@@ -42,7 +42,7 @@ class AppController
 
             ### API request to ApiSimulatedURI/indeex, via the Request object => then use the ApiController for routing ? 
             $apiResponse = $this->request->execute($validatedForm);
-            var_dump($apiResponse);
+            // var_dump($apiResponse);
 
             // $apiResponse = $this->apiController->processRequest($validatedForm);
             // var_dump(http_response_code(), $apiResponse, get_headers("http://training.local/api2/public/index.php"));
@@ -50,8 +50,14 @@ class AppController
             // TODO: based on the response make dynamic view rendering
             $this->view->renderTemplate('table', json_decode($apiResponse, true));
         }else{
+            // TODO: create table to view the data fromn the Resource Data Type based on <select>
             echo $this->view->render('home');
         }        
+    }
+
+    protected function getHome()
+    {
+
     }
        
 
