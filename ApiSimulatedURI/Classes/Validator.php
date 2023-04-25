@@ -1,7 +1,7 @@
 <?php
 namespace ApiSimulatedURI\Classes;
 
-session_start(); // Start the session
+// session_start(); // Start the session
 class Validator
 {
     public static function validateForm(array $request) : ?array
@@ -20,12 +20,12 @@ class Validator
                         throw new \Exception("Invalid value for $input");
                     }
                     $validated[$input] = $value;
-                }else if ($input == 'rest_form_action'){
-                    $legalAction = in_array($value, ['collection', 'collection_id', 'save', 'update', 'delete']);
-                    if (!$legalAction){
-                        throw new \Exception("Invalid value for $input");
-                    }
-                    $validated[$input] = $value;
+                // }else if ($input == 'rest_form_action'){
+                //     $legalAction = in_array($value, ['collection', 'collection_id', 'save', 'update', 'delete']);
+                //     if (!$legalAction){
+                //         throw new \Exception("Invalid value for $input");
+                //     }
+                //     $validated[$input] = $value;
                 }else if ($input == 'rest_form_resource'){
                     $legalResource = in_array($value, ['users', 'movies']);
                     if (!$legalResource){

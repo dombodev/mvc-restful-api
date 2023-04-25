@@ -25,17 +25,6 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="rest_form_action">Action type:</label>
-              <select class="form-select my-2" aria-label="Request type" id="rest_form_action" name="rest_form_action" >
-                <option value="">Choose an option</option>
-                <option value="collection">Read collection</option>
-                <option value="collection_id">Read collection identifier (ID)</option>
-                <option value="save">Create Resource</option>
-                <option value="update">Update Resource</option>
-                <option value="delete">Delete Resource</option>
-              </select>
-            </div>            
-            <div class="form-group">
               <label for="rest_form_resource_id">Resource identifier:</label>
               <input type="text" class="form-control resource my-2" id="rest_form_resource_id" placeholder="Recource id" name="rest_form_resource_id"/>
             </div>
@@ -46,34 +35,30 @@
             </button>
           </form>
           <!-- Form end -->
-
-          <!-- Result Display -->
-          <!-- Make a dynamic table to view data from the API -->
-        <div class="result" style="color:grey">
-          <p> API Data Set Representation</p>
-          <table class="table" id="api-table">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Placeholder header</th>
-                <th scope="col">Placeholder header</th>
-                <th scope="col">Placeholder header</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>#</td>
-                <td>Placeholder1 data</td>
-                <td>Placeholder2 data</td>
-                <td>Placeholder3 data</td>
-              </tr>             
-            </tbody>
-          </table>
-
-
-        </div>
-
       </div>
     </div>
+  </div>
 
+   <!-- Result Display -->
+    <!-- Make a dynamic table to view data from the API -->
+  <div class="result" style="color:grey">
+    <p class="d-flex justify-content-center"> API Data Set Representation</p>
+    <table class="table" id="api-table">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Placeholder header</th>
+          <th scope="col">Placeholder header</th>
+          <th scope="col">Placeholder header</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>#</td>
+          <td>Placeholder Data</td>
+          <td>Placeholder Data</td>
+          <td>Placeholder Data</td>
+        </tr>             
+      </tbody>
+    </table>
   </div>
