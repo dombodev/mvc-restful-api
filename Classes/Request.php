@@ -9,21 +9,14 @@ class Request
         // $this->curl = self::makeCurlRequest();
     }
 
-    // public function test()
-    // {
-    //     return 'Success';
-    // }
-
     public function execute(array $requestData)
     {
         // Normalize the parameters
         list('rest_form_method' => $method,
-             'rest_form_action' => $action, 
              'rest_form_resource' => $resource, 
              'rest_form_resource_id' => $resourceID
              ) = $requestData;
         $parameters = array('method' => $method,
-            'action' => $action,
             'resource' => $resource,
             'id' => $resourceID
         );
@@ -42,23 +35,24 @@ class Request
         // var_dump($parameters);
         $curlHandle = curl_init();
 
-        //INFO:  use env variable & set .htaccess?
-        $apiUrl = 'http://training.local/api2/ApiSimulatedURI/index.php';
+        //NOTE: Base dir path to our API. Setted up apache server .htaccess to funnel the requests into index.php | $path
+        $apiUrl = 'http://training.local/api2/ApiSimulatedURI/';
 
         // TODO: handle the {/$id} included requests to modify the url endpoint
         // TODO: modify the endpoint based on the resource and the id 
         // Add the {$resource} to thr uri
-        $apiUrl .= '/'.$parameters['resource']; 
+        $apiUrl .= $parameters['resource']; 
 
         // Add the {$id} to the uri
         if($parameters['id'] != null){
             $apiUrl .= '/'. $parameters['id'];
         }
-
+        // $apiUrl .= '/index.php';
+        // var_dump($apiUrl);exit;
         // optional cURL header to send with our request
         $headers = array(
             // "Authorization: Client-ID bqOW0iZCklYbfAEm-hB1w7IYuXwV2jGgbxAXVJlurn8", // unsplash
-            // "User-Agent: doychin",
+            // "User-Agent: dummy-user",
             "Accept: application/json",
             // "Authorization: Bearer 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",
         );

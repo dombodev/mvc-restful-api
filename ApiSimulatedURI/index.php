@@ -12,7 +12,6 @@ use ApiSimulatedURI\Classes\ApiController;
 // Instantiate the front controller
 $apiController = new ApiController();
 
-// Accept the request
 // Handle ajax requests
 if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
     // This is an AJAX request
@@ -23,10 +22,27 @@ if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQU
     exit;
 }
 
-$requestData = (array) json_decode(file_get_contents('php://input'), true);
+// Handle curl request
+// Collect data for the incoming request and sets the {id} and {resource} 
+// $requestData['payload'] = (array) json_decode(file_get_contents('php://input'), true);
+$requestData['method'] = $_SERVER['REQUEST_METHOD'];
+$requestURI = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-// Handle the request
-// $apiController = new ApiController();
+$pathParts = explode('/', $requestURI);
+$requestData['id'] = end($pathParts) == '' ? null : $requestData['id'];
+$requestData['resource'] = prev($pathParts);
+
+// var_dump($requestData); exit;
+// var_dump($requestData, $pathParts, $requestURI); exit;
+
+if (!in_array($requestData['resource'], ['users', 'movies'])) {
+    http_response_code(404);
+    echo json_encode([
+        'error' => 'Invalid resource'
+    ]);
+    exit();
+}
+
 $responseData = $apiController->processRequest($requestData);
 // var_dump($reponseData);
 // Return the response

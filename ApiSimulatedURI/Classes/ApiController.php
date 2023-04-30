@@ -38,7 +38,6 @@ class ApiController
     {
         // var_dump ($requestData);
         if($ajax){
-            // TODO: handle ajax request for home page and
             $result = $this->getAjaxData($requestData);
             return $result;
             exit;
@@ -46,37 +45,34 @@ class ApiController
         // var_dump ($requestData);
         // var_dump(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), $_SERVER['REQUEST_METHOD']);
         // Prepare the incoming request and sets the {id} and {resource}
-        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        $pathParts = explode('/', $path);
-        $id = end($pathParts);
-        $resource = prev($pathParts);
+        // $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        // $pathParts = explode('/', $path);
+        // $id = end($pathParts);
+        // $resource = prev($pathParts);
         // var_dump($id, $resource);
 
         ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API
          try {
-            switch ($_SERVER['REQUEST_METHOD']) {
+            switch ($requestData['method']) {
                 case 'GET':
-                    switch ($requestData['action']) {
-                        case 'collection': 
-                            switch ($requestData['resource']) {
-                                case 'users': 
-                                    $collection = $this->model->getUsers();
-                                    http_response_code(200);
-                                    return json_encode($collection);
-                                    break;
-                                case 'movies': 
-                                    $collection = $this->model->getMovies();
-                                    http_response_code(200);
-                                    return json_encode($collection);
-                                    break;
-                            }
-                        break;
-                        case 'collection_id': 
-                            $collection_id = $this->model->getById($requestData['resource'], $requestData['id']);
-                            http_response_code(200);
-                            return json_encode($collection_id);
-                        break;
+                    if (is_null($requestData['id'])) {
+                        switch ($requestData['resource']) {
+                            case 'users': 
+                                $collection = $this->model->getUsers();
+                                http_response_code(200);
+                                return json_encode($collection);
+                                break;
+                            case 'movies': 
+                                $collection = $this->model->getMovies();
+                                http_response_code(200);
+                                return json_encode($collection);
+                                break;
+                        }
                     }
+                        $collection_id = $this->model->getById($requestData['resource'], $requestData['id']);
+                        http_response_code(200);
+                        return json_encode($collection_id);
+                        break;
                 case 'POST': 
                     // echo 'collection id'; case 'save': 
                             // Create mock resource
