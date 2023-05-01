@@ -29,23 +29,21 @@ $requestData['method'] = $_SERVER['REQUEST_METHOD'];
 $requestURI = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 $pathParts = explode('/', $requestURI);
-$requestData['id'] = end($pathParts) == '' ? null : $requestData['id'];
+$requestData['id'] = end($pathParts) == '' ? null : end($pathParts);
 $requestData['resource'] = prev($pathParts);
 
 // var_dump($requestData); exit;
 // var_dump($requestData, $pathParts, $requestURI); exit;
 
-if (!in_array($requestData['resource'], ['users', 'movies'])) {
-    http_response_code(404);
-    echo json_encode([
-        'error' => 'Invalid resource'
-    ]);
-    exit();
-}
+// if (!in_array($requestData['resource'], ['users', 'movies'])) {
+//     http_response_code(404);
+//     echo json_encode([
+//         'error' => 'Invalid resource'
+//     ]);
+//     exit();
+// }
 
 $responseData = $apiController->processRequest($requestData);
 // var_dump($reponseData);
 // Return the response
 echo $responseData;
-// echo "API Receiving Endpoint";
-// echo json_encode(["api" => "API Receiving Endpoint"]);

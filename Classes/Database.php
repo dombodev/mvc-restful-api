@@ -36,9 +36,11 @@ class Database
                 \PDO::ATTR_STRINGIFY_FETCHES => false
             ]);
         }
+        
+        // $this->connection->exec("SET time_zone='+03:00';");
+        $this->connection->exec("SET GLOBAL time_zone = 'Europe/Sofia';");
 
         return $this->connection;
-
     }
 
     // TODO: SPLIT LOGIC into both models
@@ -83,9 +85,10 @@ class Database
         if($resource instanceof \ApiSimulatedURI\Models\User){
             $userArr = $resource->getMockedUser();
             $sql = "INSERT into users
-                     (first_name, last_name, email, gender, ip_address)
-                     VALUES (:first_name, :last_name, :email, :gender, :ip_address
-                     )";
+                     (first_name, last_name, email, gender, ip_address, created_at)
+                     VALUES 
+                     (:first_name, :last_name, :email, :gender, :ip_address, :created_at)
+                   ";
             $stmt = $this->getConnection()->prepare($sql);
 
             $stmt->bindParam(':first_name', $userArr['first_name'], \PDO::PARAM_STR);
@@ -93,6 +96,8 @@ class Database
             $stmt->bindParam(':email', $userArr['email'], \PDO::PARAM_STR);
             $stmt->bindParam(':gender', $userArr['gender'], \PDO::PARAM_STR);
             $stmt->bindParam(':ip_address', $userArr['ip_address'], \PDO::PARAM_STR);
+            $stmt->bindParam(':created_at', $userArr['created_at'], \PDO::PARAM_STR);
+            // $stmt->bindParam(':updated_at', $userArr['updated_at']);
 
             $stmt->execute();
             return $stmt->rowCount();

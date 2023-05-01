@@ -42,14 +42,6 @@ class ApiController
             return $result;
             exit;
         }
-        // var_dump ($requestData);
-        // var_dump(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), $_SERVER['REQUEST_METHOD']);
-        // Prepare the incoming request and sets the {id} and {resource}
-        // $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        // $pathParts = explode('/', $path);
-        // $id = end($pathParts);
-        // $resource = prev($pathParts);
-        // var_dump($id, $resource);
 
         ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API
          try {
@@ -61,31 +53,49 @@ class ApiController
                                 $collection = $this->model->getUsers();
                                 http_response_code(200);
                                 return json_encode($collection);
-                                break;
+                            break;
                             case 'movies': 
                                 $collection = $this->model->getMovies();
                                 http_response_code(200);
                                 return json_encode($collection);
-                                break;
+                            break;
+                            default:
+                                http_response_code(404);
+                                return json_encode([
+                                    'error' => 'Resource not found'
+                                ]);
+                            break;
                         }
+
                     }
-                        $collection_id = $this->model->getById($requestData['resource'], $requestData['id']);
-                        http_response_code(200);
-                        return json_encode($collection_id);
-                        break;
-                case 'POST': 
-                    // echo 'collection id'; case 'save': 
-                            // Create mock resource
-                    // $mockResource = new ResourceFactory($requestData['resource']);
-                    $mockResource = ResourceFactory::createMockObject($requestData['resource']);
-                    // var_dump($mockResource);exit;
-                    $this->model->save($mockResource);
+                    $resourceID = $this->model->getById($requestData['resource'], $requestData['id']);
+                    if (empty($resourceID)) {
+                        http_response_code(404);
+                        return json_encode([
+                            'error' => 'Resource id not found'
+                        ]);
+                    }
                     http_response_code(200);
-                    return json_encode([
-                        'resource' => $requestData['resource'],
-                        'created' => $this->model->save($mockResource)]
-                     );
+                    return json_encode($resourceID);
                     break;
+                case 'POST':
+                    if (is_null($requestData['id'])) {
+                        $mockResource = ResourceFactory::createMockObject($requestData['resource']);
+                        // var_dump($mockResource);exit;
+                        $result = $this->model->save($mockResource);
+                        http_response_code(201);
+                        return json_encode([
+                            'resource' => $requestData['resource'],
+                            'created' => $result
+                         ]);
+                        break;
+                        exit();
+                    } 
+                    http_response_code(400);
+                    return json_encode([
+                        'error' => 'Invalid POST request'
+                     ]);
+                     break;
                 case 'PUT': 
                     // print_r($requestData); exit;
                     // TODO: catch the {$id} only, needs refactoring and server setup based on the DIR of the project
