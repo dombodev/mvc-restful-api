@@ -3,12 +3,6 @@ namespace Classes;
 
 class Request
 {
-    private $curl;
-
-    public function __construct(){
-        // $this->curl = self::makeCurlRequest();
-    }
-
     public function execute(array $requestData)
     {
         // Normalize the parameters
@@ -38,17 +32,14 @@ class Request
         //NOTE: Base dir path to our API. Setted up apache server .htaccess to funnel the requests into index.php | $path
         $apiUrl = 'http://training.local/api2/ApiSimulatedURI/';
 
-        // TODO: handle the {/$id} included requests to modify the url endpoint
-        // TODO: modify the endpoint based on the resource and the id 
-        // Add the {$resource} to thr uri
+        // Add the {$resource} to the uri
         $apiUrl .= $parameters['resource']; 
 
         // Add the {$id} to the uri
         if($parameters['id'] != null){
             $apiUrl .= '/'. $parameters['id'];
         }
-        // $apiUrl .= '/index.php';
-        // var_dump($apiUrl);exit;
+        
         // optional cURL header to send with our request
         $headers = array(
             // "Authorization: Client-ID bqOW0iZCklYbfAEm-hB1w7IYuXwV2jGgbxAXVJlurn8", // unsplash
@@ -62,7 +53,7 @@ class Request
         //     'name' => 'New Test Api Repo Creation',
         //     'description' => 'Dummy Description',
         // ]);
-        $payload = json_encode($parameters);
+        $payload = json_encode($parameters); //INFO: later stage we can include the user custom data for patch requests
 
         // callback function triggered with curl_setopt_array => CURLOPT_HEADERFUNCTION with passed headerResponse received....
         // $responseHeaders[] - will receive full response headers
@@ -93,7 +84,7 @@ class Request
         $statusCode = curl_getinfo($curlHandle); // partial response header - content_type, url etc...
 
         // echo curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE);
-        // print_r(curl_getinfo($curlHandle));
+        print_r(curl_getinfo($curlHandle));
         curl_close($curlHandle); // close the curl handle
         // var_dump($responseHeaders, $statusCode);
         

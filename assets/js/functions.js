@@ -4,7 +4,7 @@ $(document).ready(function () {
         var rest_form_resource = $('#rest_form_resource').find(":selected").val();
 
         getAPIRequest(rest_form_resource);
-        console.log(rest_form_resource);
+        // console.log(rest_form_resource);
     });    
 });
 
@@ -14,7 +14,7 @@ function getAPIRequest(rest_form_resource) {
     $.ajax({
         type: "POST",
         url: "http://training.local/api2/ApiSimulatedURI/index.php",
-        data: {"rest_form_resource": rest_form_resource},
+        data: {"ajax_rest_form_resource": rest_form_resource},
         dataType: "json",
         success: function (response) {
             var data = response.responseData;

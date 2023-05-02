@@ -12,13 +12,12 @@ use ApiSimulatedURI\Classes\ApiController;
 // Instantiate the front controller
 $apiController = new ApiController();
 
-// Handle ajax requests
+// Handle detected ajax requests to the script, returning json encoded response
 if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
-    // This is an AJAX request
-    $requestData['ajax'] = $_POST['rest_form_resource'];
-    // echo json_encode(['server' => $_SERVER]);
+    $requestData['ajax_rest_form_resource'] = $_POST['ajax_rest_form_resource'];
+
     $responseData = $apiController->processRequest($requestData, $ajax = true);
-    echo json_encode(['responseData' => $responseData ]);
+    echo $responseData;
     exit;
 }
 
@@ -33,16 +32,6 @@ $requestData['id'] = end($pathParts) == '' ? null : end($pathParts);
 $requestData['resource'] = prev($pathParts);
 
 // var_dump($requestData); exit;
-// var_dump($requestData, $pathParts, $requestURI); exit;
-
-// if (!in_array($requestData['resource'], ['users', 'movies'])) {
-//     http_response_code(404);
-//     echo json_encode([
-//         'error' => 'Invalid resource'
-//     ]);
-//     exit();
-// }
-
 $responseData = $apiController->processRequest($requestData);
 // var_dump($reponseData);
 // Return the response

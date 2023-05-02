@@ -38,7 +38,7 @@ class Database
         }
         
         // $this->connection->exec("SET time_zone='+03:00';");
-        $this->connection->exec("SET GLOBAL time_zone = 'Europe/Sofia';");
+        // $this->connection->exec("SET GLOBAL time_zone = 'Europe/Sofia';");
 
         return $this->connection;
     }
@@ -129,7 +129,7 @@ class Database
         $stmt->execute();
 
         $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
-        // print_r($id);
+        // var_dump($resourceId);exit;
         if(!empty($resourceId)){
             // Based on the request $resource get instance of the class
             $updateResourceObj = ucfirst(substr($resource, 0, -1));
@@ -137,18 +137,29 @@ class Database
             $obj = new $updateResourceObj();
             $obj->mockerUpdate();
             $updatedObj = $obj->getMockedUpdatedUser();
-            
-            list('first_name' => $first_name, 'last_name' => $last_name, 'email' => $email, 'gender' => $gender, 'ip_address' => $ip_address) = $updatedObj;
-            // var_dump($gender);exit;
+            // var_dump($updatedObj);
+            list('first_name' => $first_name, 'last_name' => $last_name, 'email' => $email, 'gender' => $gender,
+                 'ip_address' => $ip_address, 'created_at' => $created_at, 'updated_at' => $updated_at
+                 ) = $updatedObj;
 
             // TODO: separate the logic into the models
             if(!empty($updatedObj)){
                 $sql = "UPDATE $resource 
-                        SET first_name = :first_name
+                        SET first_name = :first_name,
+                            last_name = :last_name,
+                            email = :email,
+                            gender = :gender,
+                            ip_address = :ip_address,
+                            updated_at = :updated_at
                         WHERE id= :id";
 
                 $stmt = $this->getConnection()->prepare($sql);
                 $stmt->bindParam(':first_name', $first_name, \PDO::PARAM_STR);
+                $stmt->bindParam(':last_name', $last_name, \PDO::PARAM_STR);
+                $stmt->bindParam(':email', $email, \PDO::PARAM_STR);
+                $stmt->bindParam(':gender', $gender, \PDO::PARAM_STR);
+                $stmt->bindParam(':ip_address', $ip_address, \PDO::PARAM_STR);
+                $stmt->bindParam(':updated_at', $updated_at, \PDO::PARAM_STR);
                 $stmt->bindParam(':id', $id);
                 $stmt->execute();
 
@@ -176,6 +187,7 @@ class Database
             // Based on the request $resource get instance of the class
             $deleteResourceObj = ucfirst(substr($resource, 0, -1));
             $deleteResourceObj = '\ApiSimulatedURI\Models\\'.$deleteResourceObj; //TODO: fix loading dymamically
+            // var_dump($resourceId);exit;
             // $obj = new $updateResourceObj();
             // $obj->mockerUpdate();
             // $updatedObj = $obj->getMockedUpdatedUser();
@@ -184,7 +196,7 @@ class Database
             // var_dump($gender);exit;
 
             // TODO: separate the logic into the models
-            // if(!empty($updatedObj)){
+            // if(!empty($deleteResourceObj)){
                 $sql = "DELETE FROM $resource 
                         WHERE id= :id";
 
