@@ -15,17 +15,11 @@ class Validator
 
             try{
                 if($input == 'rest_form_method'){
-                    $legalMethod = in_array($value, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
+                    $legalMethod = in_array($value, ['GET', 'POST', 'PUT', 'DELETE']);
                     if (!$legalMethod){
                         throw new \Exception("Invalid value for $input");
                     }
                     $validated[$input] = $value;
-                // }else if ($input == 'rest_form_action'){
-                //     $legalAction = in_array($value, ['collection', 'collection_id', 'save', 'update', 'delete']);
-                //     if (!$legalAction){
-                //         throw new \Exception("Invalid value for $input");
-                //     }
-                //     $validated[$input] = $value;
                 }else if ($input == 'rest_form_resource'){
                     $legalResource = in_array($value, ['users', 'movies']);
                     if (!$legalResource){
@@ -33,11 +27,15 @@ class Validator
                     }
                     $validated[$input] = $value;
                 }else if ($input == 'rest_form_resource_id'){
-                    $legalResourceId = filter_var($value, FILTER_VALIDATE_INT);
-                    if (!$legalResourceId){
-                        throw new \Exception("Invalid value for $input");
+                    if ($value == '') {
+                        $validated[$input] = null;
+                    }else{
+                        $legalResourceId = filter_var($value, FILTER_VALIDATE_INT);
+                        if (!$legalResourceId){
+                            throw new \Exception("Invalid value for $input");
+                        }
+                        $validated[$input] = $value;
                     }
-                    $validated[$input] = $value;
                 }else if ($input == 'csrf_token'){
                     $legalCSRFToken = self::checkCSRFToken($value);
                     if (!$legalCSRFToken){

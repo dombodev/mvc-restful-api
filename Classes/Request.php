@@ -15,6 +15,7 @@ class Request
             'id' => $resourceID
         );
 
+        // var_dump($parameters);
         // Make the request to the api
         $result = self::makeCurlRequest($parameters);
         // var_dump($result);
@@ -33,11 +34,11 @@ class Request
         $apiUrl = 'http://training.local/api2/ApiSimulatedURI/';
 
         // Add the {$resource} to the uri
-        $apiUrl .= $parameters['resource']; 
+        $apiUrl .= $parameters['resource'].'/'; 
 
         // Add the {$id} to the uri
         if($parameters['id'] != null){
-            $apiUrl .= '/'. $parameters['id'];
+            $apiUrl .= $parameters['id'];
         }
         
         // optional cURL header to send with our request
@@ -84,9 +85,9 @@ class Request
         $statusCode = curl_getinfo($curlHandle); // partial response header - content_type, url etc...
 
         // echo curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE);
-        print_r(curl_getinfo($curlHandle));
+        // print_r(curl_getinfo($curlHandle));
         curl_close($curlHandle); // close the curl handle
-        // var_dump($responseHeaders, $statusCode);
+        // var_dump($responseHeaders, $statusCode);exit;
         
         // $result = json_decode($result);
         // var_dump($result);

@@ -1,50 +1,59 @@
 <?php 
-var_dump($env); //var_dump($data); exit; ?>
-aaaaaaaaaaa
-<body class="large-screen">
-  <div class="wrap">
-    <!-- TODO: apply to main conten block and inherit elsewhere   Home Button -->
-  <a class="btn btn-primary" href="http://training.local/api2/public/index.php" role="button" target="_self">Home</a>
-    <div class="btn-toolbar buttons">
-      <div class="btn-group">
-        <button id="desktop" class="btn btn-primary">
-        <i class="fa fa-desktop" aria-hidden="true"></i>
-        Desktop Table
-      </button>
-      </div>
-      <div class="btn-group">
-        <button id="mobile" class="btn btn-default">
-        <i class="fa fa-mobile-phone" aria-hidden="true"></i>
-        Mobile Card List
-      </button>
+// var_dump($env); 
+// var_dump($data);
+// exit; ?>
+<!-- aaaaaaaaaaa -->
+<div class="container">
+<div class="card">
+    <div class="face face1">
+      <div class="content">
+        <span class="stars"></span>
+        <h2 class="java">Select Different Parameters</h2>
+        <p class="java">Back to the Form</p>
       </div>
     </div>
-    <div class="table-wrapper">
-      <table class="table-responsive card-list-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Country</th>
-            <th>Info</th>
-            <th>Year</th>
-          </tr>
-        </thead>
-        <tbody>
-            <?php //var_dump($data); exit;
-            foreach ($data as $index => $record) {
-                echo '
-                <tr>
-                    <td data-title="Column #1">'. $record["id"] . '</td>
-                    <td data-title="Column #2">'. $record["name"] .'</td>
-                    <td data-title="Column #3">'. $record["country"] .'</td>
-                    <td data-title="Column #4">'. $record["info"] .'</td>
-                    <td data-title="Column #5">'. $record["year"] .'</td>
-                </tr>         
-                ';
-                } ?>
-        </tbody>
-      </table>
+    <div class="face face2">
+      <h2><a href="http://training.local/api2/public/index.php"> Go Back </a></h2>
     </div>
   </div>
-</body>
+
+
+  <div class="card">
+    <div class="face face1">
+      <div class="content">
+        <span class="stars"></span>
+        <!-- <h2 class="java">Request Status Code: <?php echo $data['status_code']; ?></h2> -->
+        <p class="java">Request Status Code: <?php echo $data['status_code']; ?></p>
+        <p class="java">Resource: <?php echo ucfirst($data['resource']); ?></p>
+        <p class="java">Request type: <?php echo $data['request']; ?></p>
+        <p class="java">Created/Updated: <?php echo $data['created']; ?></p>
+        <p class="java">Error: <?php echo $data['error']; ?></p>
+      </div>
+    </div>
+    <div class="face face2">
+      <h2>Request</h2>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="face face1">
+      <div class="content">
+        <span class="stars"></span>
+        <h2 class="python">{????}</h2>
+        <?php //var_dump($data); exit;
+            foreach ($data['records'] as $index => $record) {
+              foreach ($record as $key => $value) {
+                echo '
+                  <p class="python"><strong>'. $key . '</strong> : ' . $value .'</p>                
+                  ';
+                }
+                echo '<hr class="border border-danger border-3 opacity-50"/>';
+              } ?>
+        <!-- <p class="python"><?php //echo $data[0]['first_name']; ?></p> -->
+      </div>
+    </div>
+    <div class="face face2">
+      <h2>Response</h2>
+    </div>
+  </div>
+</div>

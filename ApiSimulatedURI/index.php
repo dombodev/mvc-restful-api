@@ -31,7 +31,7 @@ $pathParts = explode('/', $requestURI);
 $requestData['id'] = end($pathParts) == '' ? null : end($pathParts);
 $requestData['resource'] = prev($pathParts);
 
-// var_dump($requestData); exit;
+// print_r($requestData); exit;
 $responseData = $apiController->processRequest($requestData);
 // var_dump($reponseData);
 // Return the response

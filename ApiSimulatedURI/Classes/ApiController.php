@@ -45,18 +45,36 @@ class ApiController
                             case 'users': 
                                 $collection = $this->model->getUsers();
                                 http_response_code(200);
-                                return json_encode($collection);
+                                // return json_encode($collection);
+                                return json_encode([
+                                    'status_code' => http_response_code(),
+                                    'request' => 'GET',
+                                    'resource' => $requestData['resource'],
+                                    'records' => $collection
+                                 ]);
                             break;
                             case 'movies': 
                                 $collection = $this->model->getMovies();
                                 http_response_code(200);
-                                return json_encode($collection);
+                                // return json_encode($collection);
+                                return json_encode([
+                                    'status_code' => http_response_code(),
+                                    'request' => 'GET',
+                                    'resource' => $requestData['resource'],
+                                    'records' => $collection
+                                 ]);
                             break;
                             default:
                                 http_response_code(404);
+                                // return json_encode([
+                                //     'error' => 'Resource not found'
+                                // ]);
                                 return json_encode([
+                                    'status_code' => http_response_code(),
+                                    'request' => 'GET',
+                                    'resource' => $requestData['resource'],
                                     'error' => 'Resource not found'
-                                ]);
+                                 ]);
                             break;
                         }
 
@@ -64,12 +82,24 @@ class ApiController
                     $resourceID = $this->model->getById($requestData['resource'], $requestData['id']);
                     if (empty($resourceID)) {
                         http_response_code(404);
+                        // return json_encode([
+                        //     'error' => 'Resource id not found'
+                        // ]);
                         return json_encode([
+                            'status_code' => http_response_code(),
+                            'request' => 'GET',
+                            'resource' => $requestData['resource'],
                             'error' => 'Resource id not found'
-                        ]);
+                         ]);
                     }
                     http_response_code(200);
-                    return json_encode($resourceID);
+                    // return json_encode($resourceID);
+                    return json_encode([
+                        'status_code' => http_response_code(),
+                        'request' => 'GET',
+                        'resource' => $requestData['resource'],
+                        'records' => $resourceID
+                     ]);
                     break;
                 case 'POST':
                     if (is_null($requestData['id'])) {
@@ -78,13 +108,19 @@ class ApiController
                         $result = $this->model->save($mockResource);
                         http_response_code(201);
                         return json_encode([
+                            'status_code' => http_response_code(),
+                            'request' => 'POST',
                             'resource' => $requestData['resource'],
-                            'created' => $result
+                            'created' => $result['created'],
+                            'records' => $result['last_record']
                          ]);
                         exit();
                     } 
                     http_response_code(400);
                     return json_encode([
+                        'status_code' => http_response_code(),
+                        'request' => 'POST',
+                        'resource' => $requestData['resource'],
                         'error' => 'Invalid POST request'
                      ]);
                      break;

@@ -100,22 +100,49 @@ class Database
             // $stmt->bindParam(':updated_at', $userArr['updated_at']);
 
             $stmt->execute();
-            return $stmt->rowCount();
+
+            $rowCount = $stmt->rowCount();
+            if ($rowCount > 0) {
+                return [
+                    'created' => $stmt->rowCount(),
+                    'last_record' => $this->getLastRecord('users')
+                ];
+            }            
+
+            return [
+                'created' => $rowCount,
+                'last_record' => null
+            ];
+            // return $stmt->rowCount();
         }else if($resource instanceof \ApiSimulatedURI\Models\Movie){
             $movieArr = $resource->getMockedMovie();
             $sql = "INSERT into movies
-                     (name, country, info, year)
+                     (name, country, info, year, created_at)
                      VALUES 
-                     (:name, :country, :info, :year)";
+                     (:name, :country, :info, :year, :created_at)";
             $stmt = $this->getConnection()->prepare($sql);
 
             $stmt->bindParam(':name', $movieArr['name'], \PDO::PARAM_STR);
             $stmt->bindParam(':country', $movieArr['country'], \PDO::PARAM_STR);
             $stmt->bindParam(':info', $movieArr['info'], \PDO::PARAM_STR);
             $stmt->bindParam(':year', $movieArr['year'], \PDO::PARAM_STR);
+            $stmt->bindParam(':created_at', $movieArr['created_at'], \PDO::PARAM_STR);
 
             $stmt->execute();
-            return $stmt->rowCount();
+
+            $rowCount = $stmt->rowCount();
+            if ($rowCount > 0) {
+                return [
+                    'created' => $stmt->rowCount(),
+                    'last_record' => $this->getLastRecord('movies')
+                ];
+            }            
+            
+            return [
+                'created' => $rowCount,
+                'last_record' => null
+            ];
+            // return $stmt->rowCount();
         }
     }
 
@@ -212,6 +239,20 @@ class Database
 
             // print_r($updatedObj);exit;
         }
+    }
+
+    private function getLastRecord(string $resource)
+    {
+        $sql = "SELECT * FROM $resource
+                 ORDER BY id DESC
+                 LIMIT 1
+                 ";
+        $stmt = $this->getConnection()->prepare($sql);
+
+        $stmt->execute();
+        $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        return $result;
     }
 }
 

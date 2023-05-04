@@ -14,7 +14,7 @@ class View
      * @param string $view, @param array $args
      * @return mixed View template
      */
-    public function render(string $view, array $args=[])
+    public function render(string $view, array $data=[])
     {
         switch ($view) {
             case 'home':
