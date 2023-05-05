@@ -1,5 +1,7 @@
 <?php
 namespace ApiSimulatedURI\Models;
+
+use ApiSimulatedURI\Classes\Database;
 class User
 {
     private $first_name;
@@ -10,6 +12,20 @@ class User
     private $created_at;
     private $updated_at;
     // private $date = new \Datetime();
+    private $database;
+
+    public function __construct(Database $database)
+    {
+        $this->database = $database;
+    }
+
+    public function getAll()
+    {
+        $sql = "SELECT * FROM users";
+
+        $result = $this->database->sqlQuery($sql);
+        return $result;
+    }
 
     public function mocker()
     {        
@@ -66,6 +82,8 @@ class User
                     'updated_at' => $this->updated_at
                 );
     }
+
+    
 
      
 

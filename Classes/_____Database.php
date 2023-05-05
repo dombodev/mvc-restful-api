@@ -25,7 +25,7 @@ class Database
         $this->password = $password;
     }
 
-    private function getConnection(): ?\PDO
+    public function getConnection(): ?\PDO
     {
         if( $this->connection === null ){
             $dsn = "mysql:host={$this->host};dbname={$this->database};charset=utf8";
@@ -46,6 +46,9 @@ class Database
     // TODO: SPLIT LOGIC into both models
     public function getUsers()
     {
+        // $userModel = new User();
+        // var_dump($userModel);
+
         $sql = "SELECT * FROM users";
 
         $stmt = $this->getConnection()->query($sql);
@@ -54,6 +57,18 @@ class Database
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
     }
+
+    public function sqlQuery($sql)
+    {
+        $stmt = $this->getConnection()->query($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+
+
+
 
     public function getMovies()
     {
@@ -160,7 +175,7 @@ class Database
         if(!empty($resourceId)){
             // Based on the request $resource get instance of the class
             $updateResourceObj = ucfirst(substr($resource, 0, -1));
-            $updateResourceObj = '\ApiSimulatedURI\Models\\'.$updateResourceObj; //TODO: fix loading dymamically
+            $updateResourceObj = '\ApiSimulatedURI\Models\\'.$updateResourceObj; //TODO: fix loading dymamically all models
             $obj = new $updateResourceObj();
             $obj->mockerUpdate();
             $updatedObj = $obj->getMockedUpdatedUser();
@@ -192,7 +207,10 @@ class Database
 
                 // $rowCount = $stmt->rowCount();
                 // var_dump($rowCount);
-                return true;
+                return [
+                    'updated' => [$resourceId],
+                    'id' => $id,
+                ];
             }
 
             // print_r($updatedObj);exit;
@@ -234,7 +252,11 @@ class Database
 
                 // $rowCount = $stmt->rowCount();
                 // var_dump($rowCount);
-                return true;
+                return [
+                    'delete' => true,
+                    'id' => $id,
+                    'updated' => [$resourceId]
+                ];
             // }
 
             // print_r($updatedObj);exit;

@@ -26,7 +26,7 @@
         <p class="java">Request Status Code: <?php echo $data['status_code']; ?></p>
         <p class="java">Resource: <?php echo ucfirst($data['resource']); ?></p>
         <p class="java">Request type: <?php echo $data['request']; ?></p>
-        <p class="java">Created/Updated: <?php echo $data['created']; ?></p>
+        <p class="java">Created/Updated ID: <?php echo isset($data['created']) ? $data['created'] : $data['updated'] ?></p>
         <p class="java">Error: <?php echo $data['error']; ?></p>
       </div>
     </div>

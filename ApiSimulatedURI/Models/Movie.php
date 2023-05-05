@@ -1,5 +1,8 @@
 <?php
 namespace ApiSimulatedURI\Models;
+
+use ApiSimulatedURI\Classes\Database;
+
 class Movie
 {
     private $name;
@@ -8,7 +11,13 @@ class Movie
     private $year;
     private $created_at;
     private $updated_at;
+    private Database $database;
 
+    public function __construct(Database $database)
+    {
+        $this->database = $database;
+    }
+    
     public function mocker()
     {
         $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
@@ -59,6 +68,14 @@ class Movie
                     'created_at' => $this->created_at,
                     'updated_at' => $this->updated_at
                 );
+    }
+
+    public function getAll()
+    {
+        $sql = "SELECT * FROM movies";
+
+        $result = $this->database->sqlQuery($sql);
+        return $result;
     }
 
 }
