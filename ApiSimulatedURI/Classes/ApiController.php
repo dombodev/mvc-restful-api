@@ -2,14 +2,19 @@
 namespace ApiSimulatedURI\Classes;
 
 // use Classes\View;
-use Classes\Database;
+use ApiSimulatedURI\Classes\Database;
 use Classes\Environment;
 use ApiSimulatedURI\Classes\ResourceFactory;
+
+use ApiSimulatedURI\Models\User;
+use ApiSimulatedURI\Models\Movie;
 
 class ApiController
 {
     private Database $model;    
     private Environment $environment;
+    private User $user;
+    private Movie $movie;
 
     public function __construct()
     {
@@ -17,6 +22,9 @@ class ApiController
         $env = $this->environment->getEnvAsArray();
 
         $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
+
+        $this->user = new User($this->model);
+        $this->movie = new Movie($this->model);
     }
 
     /**
@@ -43,25 +51,29 @@ class ApiController
                     if (is_null($requestData['id'])) {
                         switch ($requestData['resource']) {
                             case 'users': 
-                                $collection = $this->model->getUsers();
+                                // $collection = $this->model->getUsers();
+                                $users = $this->user->getAll();
+                                // var_dump($collection);
                                 http_response_code(200);
-                                // return json_encode($collection);
+                                // return json_encode($users);
                                 return json_encode([
                                     'status_code' => http_response_code(),
                                     'request' => 'GET',
                                     'resource' => $requestData['resource'],
-                                    'records' => $collection
+                                    'records' => $users
                                  ]);
                             break;
                             case 'movies': 
-                                $collection = $this->model->getMovies();
+                                // $collection = $this->model->getMovies();
+                                $movies = $this->movie->getAll();
+
                                 http_response_code(200);
-                                // return json_encode($collection);
+                                // return json_encode($movies);
                                 return json_encode([
                                     'status_code' => http_response_code(),
                                     'request' => 'GET',
                                     'resource' => $requestData['resource'],
-                                    'records' => $collection
+                                    'records' => $movies
                                  ]);
                             break;
                             default:
@@ -127,23 +139,31 @@ class ApiController
                 case 'PUT':  
                     if (!is_null($requestData['id'])) {
                         $result = $this->model->update($requestData['resource'], $requestData['id']);
-    
                         if ( !$result) {
                             http_response_code(404);
                             return json_encode([
-                               'error' => 'Resource not found'
+                                'status_code' => http_response_code(),
+                                'request' => 'PUT',
+                                'resource' => $requestData['resource'],
+                                'error' => 'Resource id not found'
                              ]); 
                              exit();   
                         }
                         http_response_code(201);
                         return json_encode([
+                            'status_code' => http_response_code(),
+                            'request' => 'GET',
                             'resource' => $requestData['resource'],
-                            'updated' => $result
+                            'updated' => $result['id'],
+                            'records' => $result['updated']
                          ]);
                          exit();
                     }
                     http_response_code(400);
                     return json_encode([
+                        'status_code' => http_response_code(),
+                        'request' => 'PUT',
+                        'resource' => $requestData['resource'],
                         'error' => 'Invalid PUT request'
                      ]);
                      break; 
@@ -155,17 +175,27 @@ class ApiController
                         if (!$result) {
                             http_response_code(404);
                             return json_encode([
-                               'error' => 'Resource not found'
+                                'status_code' => http_response_code(),
+                                'request' => 'DELETE',
+                                'resource' => $requestData['resource'],
+                                'error' => 'Resource id not found'
                              ]); 
                              exit(); 
                         }
                         http_response_code(200);
                         return json_encode([
+                            'status_code' => http_response_code(),
+                            'request' => 'DELETE',
                             'resource' => $requestData['resource'],
-                            'deleted' => $result
+                            'updated' => $result['id'],
+                            'records' => $result['updated']
                          ]);
                     }
+                    http_response_code(400);
                     return json_encode([
+                        'status_code' => http_response_code(),
+                        'request' => 'DELETE',
+                        'resource' => $requestData['resource'],
                         'error' => 'Invalid DELETE request'
                      ]);
                      break;
