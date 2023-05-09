@@ -22,7 +22,6 @@
     <div class="face face1">
       <div class="content">
         <span class="stars"></span>
-        <!-- <h2 class="java">Request Status Code: <?php echo $data['status_code']; ?></h2> -->
         <p class="java">Request Status Code: <?php echo $data['status_code']; ?></p>
         <p class="java">Resource: <?php echo ucfirst($data['resource']); ?></p>
         <p class="java">Request type: <?php echo $data['request']; ?></p>

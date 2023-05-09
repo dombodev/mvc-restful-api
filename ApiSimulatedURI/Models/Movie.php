@@ -17,60 +17,12 @@ class Movie
     {
         $this->database = $database;
     }
-    
-    public function mocker()
-    {
-        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
 
-        $this->name ='Movie Dummy name';
-        $this->country = 'Movie Dummy country';
-        $this->info = '{"actors": "Silvester Stalone", "boxoffice": "99000"}';
-        $this->year = 'Movie Dummy year';
-
-        $this->created_at = $date->format("Y-m-d H:i:s");
-        // $this->updated_at = date("1970-01-01 00:00:01");
-        
-        return $this;
-    }
-
-    public function getMockedMovie(): array
-    {
-        // $this->mocker();
-        return array('name' => $this->name,
-                    'country' => $this->country,
-                    'info' => $this->info,
-                    'year' => $this->year,
-                    'created_at' => $this->created_at
-                );
-    }
-
-    public function mockerUpdate()
-    {        
-        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
-
-        $this->name ='new X User Dummy first name';
-        $this->country = 'new X User Dummy last name';
-        $this->info = 'new X User dummy gender';
-        $this->year = 'newXuser@example.com';
-        $this->updated_at = $date->format("Y-m-d H:i:s");
-        
-        return $this;
-    }
-
-    public function getMockedUpdatedMovie(): array
-    {
-        // $this->mocker();
-
-        return array('name' => $this->name,
-                    'country' => $this->country,
-                    'info' => $this->info,
-                    'year' => $this->year,
-                    'created_at' => $this->created_at,
-                    'updated_at' => $this->updated_at
-                );
-    }
-
-    public function getAll()
+     /**
+     * Get all movies
+     * @return array
+     */
+    public function getAll(): ?array
     {
         $sql = "SELECT * FROM movies";
 
@@ -78,4 +30,175 @@ class Movie
         return $result;
     }
 
+    /**
+     * Get user by ID
+     * @return array
+     */
+    public function getByID(int $id): ?array
+    {
+        $sql = "SELECT * FROM movies WHERE id=:id";
+        
+        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * Create mock data for new movie creation
+     * @return array
+     */
+    public function mocker()
+    {
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
+
+        return [
+            'name' => 'Movie Dummy name',
+            'country' =>  'Movie Dummy country',
+            'info' =>  '{"actors": "Silvester Stalone", "boxoffice": "99000"}',
+            'year' =>  'Movie Dummy year',
+            'created_at' =>  $date->format("Y-m-d H:i:s")
+        ];
+    }
+
+    public function save($movieMocker)
+    {
+        $sql = "INSERT into movies
+                 (name, country, info, year, created_at)
+                 VALUES 
+                 (:name, :country, :info, :year, :created_at)";
+        $stmt = $this->database->getConnection()->prepare($sql);
+
+        $stmt->bindParam(':name', $movieMocker['name'], \PDO::PARAM_STR);
+        $stmt->bindParam(':country', $movieMocker['country'], \PDO::PARAM_STR);
+        $stmt->bindParam(':info', $movieMocker['info'], \PDO::PARAM_STR);
+        $stmt->bindParam(':year', $movieMocker['year'], \PDO::PARAM_STR);
+        $stmt->bindParam(':created_at', $movieMocker['created_at'], \PDO::PARAM_STR);
+
+        $stmt->execute();
+
+        $rowCount = $stmt->rowCount();
+        if ($rowCount > 0) {
+            return [
+                'created' => $stmt->rowCount(),
+                'last_record' => $this->getLastRow()
+            ];
+        }            
+        
+        return [
+            'created' => $rowCount,
+            'last_record' => null
+        ];    
+    }
+
+    /**
+     * Update row with mocker data
+     * @param string $id
+     * @return array|null
+     */
+    public function update($id): ?array
+    {
+        $sql = "SELECT * FROM movies WHERE id = :id";
+        
+        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if(!empty($resourceId)){
+            $updatedObj = $this->mockerUpdate();            
+            
+            list('name' => $name, 'country' => $country, 'info' => $info, 'year' => $year, 'updated_at' => $updated_at
+                 ) = $updatedObj;
+
+            
+            $sql = "UPDATE movies 
+                    SET name = :name,
+                        country = :country,
+                        info = :info,
+                        year = :year,
+                        updated_at = :updated_at
+                    WHERE id= :id";
+
+            $stmt = $this->database->getConnection()->prepare($sql);
+            $stmt->bindParam(':name', $name, \PDO::PARAM_STR);
+            $stmt->bindParam(':country', $country, \PDO::PARAM_STR);
+            $stmt->bindParam(':info', $info, \PDO::PARAM_STR);
+            $stmt->bindParam(':year', $year, \PDO::PARAM_STR);
+            $stmt->bindParam(':updated_at', $updated_at, \PDO::PARAM_STR);
+            $stmt->bindParam(':id', $id);
+            $stmt->execute();
+
+            return [
+                'updated' => [$resourceId],
+                'id' => $id,
+            ];
+        }
+        return null;
+    }
+
+    /**
+     * Delete row
+     * @param string $id
+     * @return array|null
+     */
+    public function delete($id): ?array
+    {
+        $sql = "SELECT * FROM movies WHERE id = :id";
+                
+        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);        
+        if(!empty($resourceId)){
+            $sql = "DELETE FROM movies 
+                    WHERE id= :id
+                    ";
+
+            $stmt = $this->database->getConnection()->prepare($sql);
+            $stmt->bindParam(':id', $id);
+            $stmt->execute();
+
+            return [
+                'delete' => true,
+                'id' => $id,
+                'updated' => [$resourceId]
+            ];
+        }
+        // Not found
+        return null;
+    }
+
+    /**
+     * Get the last record from movies table
+     * @return array|null
+     */
+    private function getLastRow(): ?array
+    {
+        $sql = "SELECT * FROM movies
+                 ORDER BY id DESC
+                 LIMIT 1
+                 ";
+        $stmt = $this->database->getConnection()->prepare($sql);
+
+        $stmt->execute();
+        $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        return $result;
+    }
+
+    public function mockerUpdate()
+    {        
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
+
+        return [
+            'name' => 'new X User Dummy first name',
+            'country' => 'new X User Dummy last name',
+            'info' => '{"actors": "Sun Swan", "boxoffice": "199833"}',
+            'year' => 'newXuser@example.com',
+            'updated_at' => $date->format("Y-m-d H:i:s")
+        ];
+    }
 }

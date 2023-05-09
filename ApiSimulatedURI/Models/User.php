@@ -19,72 +19,200 @@ class User
         $this->database = $database;
     }
 
-    public function getAll()
+    /**
+     * Get all users rows
+     * @return array
+     */
+    public function getAll(): ?array
     {
         $sql = "SELECT * FROM users";
 
         $result = $this->database->sqlQuery($sql);
         return $result;
     }
+    
+    /**
+     * Get user by ID
+     * @param $id
+     * @return array
+     */
+    public function getByID(int $id): ?array
+    {
+        $sql = "SELECT * FROM users WHERE id=:id";
+        
+        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
+        $stmt->execute();
 
-    public function mocker()
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Save mocked user to database
+     * @param array $userMocker
+     * @return array
+     */
+    public function save(array $userMocker): array
+    {
+        $sql = "INSERT into users
+                    (first_name, last_name, email, gender, ip_address, created_at)
+                    VALUES 
+                    (:first_name, :last_name, :email, :gender, :ip_address, :created_at)
+                ";
+        $stmt = $this->database->getConnection()->prepare($sql);
+
+        $stmt->bindParam(':first_name', $userMocker['first_name'], \PDO::PARAM_STR);
+        $stmt->bindParam(':last_name', $userMocker['last_name'], \PDO::PARAM_STR);
+        $stmt->bindParam(':email', $userMocker['email'], \PDO::PARAM_STR);
+        $stmt->bindParam(':gender', $userMocker['gender'], \PDO::PARAM_STR);
+        $stmt->bindParam(':ip_address', $userMocker['ip_address'], \PDO::PARAM_STR);
+        $stmt->bindParam(':created_at', $userMocker['created_at'], \PDO::PARAM_STR);
+        $stmt->execute();
+
+        $rowCount = $stmt->rowCount();
+        if ($rowCount > 0) {
+            return [
+                'created' => $stmt->rowCount(),
+                'last_record' => $this->getLastRow()
+            ];
+        }            
+
+        return [
+            'created' => $rowCount,
+            'last_record' => null
+        ];
+    }
+
+    /**
+     * Update row with mocker data
+     * @param string $id
+     * @return array|null
+     */
+    public function update($id): ?array
+    {
+        $sql = "SELECT * FROM users WHERE id = :id";
+        
+        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);        
+        if(!empty($resourceId)){
+            $updatedObj = $this->mockerUpdate();            
+            list('first_name' => $first_name, 'last_name' => $last_name, 'email' => $email, 'gender' => $gender,
+                 'ip_address' => $ip_address, 'updated_at' => $updated_at
+                 ) = $updatedObj;
+
+                $sql = "UPDATE users 
+                        SET first_name = :first_name,
+                            last_name = :last_name,
+                            email = :email,
+                            gender = :gender,
+                            ip_address = :ip_address,
+                            updated_at = :updated_at
+                        WHERE id= :id";
+
+                $stmt = $this->database->getConnection()->prepare($sql);
+                $stmt->bindParam(':first_name', $first_name, \PDO::PARAM_STR);
+                $stmt->bindParam(':last_name', $last_name, \PDO::PARAM_STR);
+                $stmt->bindParam(':email', $email, \PDO::PARAM_STR);
+                $stmt->bindParam(':gender', $gender, \PDO::PARAM_STR);
+                $stmt->bindParam(':ip_address', $ip_address, \PDO::PARAM_STR);
+                $stmt->bindParam(':updated_at', $updated_at, \PDO::PARAM_STR);
+                $stmt->bindParam(':id', $id);
+                $stmt->execute();
+
+                return [
+                    'updated' => [$resourceId],
+                    'id' => $id,
+                ];
+        }
+        return null;
+    }
+
+    /**
+     * Delete row
+     * @param string $id
+     * @return array|null
+     */
+    public function delete($id): ?array
+    {
+        $sql = "SELECT * FROM users WHERE id = :id";
+                
+        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);        
+        if(!empty($resourceId)){
+            $sql = "DELETE FROM users 
+                    WHERE id= :id
+                    ";
+
+            $stmt = $this->database->getConnection()->prepare($sql);
+            $stmt->bindParam(':id', $id);
+            $stmt->execute();
+
+            return [
+                'delete' => true,
+                'id' => $id,
+                'updated' => [$resourceId]
+            ];
+        }
+        // Not found
+        return null;
+    }
+
+
+    /**
+     * Get the last record from users table
+     * @return array|null
+     */
+    private function getLastRow(): ?array
+    {
+        $sql = "SELECT * FROM users
+                 ORDER BY id DESC
+                 LIMIT 1
+                 ";
+        $stmt = $this->database->getConnection()->prepare($sql);
+
+        $stmt->execute();
+        $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        return $result;
+    }
+
+    /**
+     * Create mock data for new user creation
+     * @return array
+     */
+
+    public function mocker(): array
     {        
         $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
 
-        $this->first_name ='User Dummy first name';
-        $this->last_name = 'User Dummy last name';
-        $this->email = 'user@example.com';
-        $this->gender = 'User dummy gender';
-        $this->ip_address = 'User dummy ip 1212';
-        $this->created_at = $date->format("Y-m-d H:i:s");
-        // $this->updated_at = date("1970-01-01 00:00:01");
-        return $this;
-    }
-
-    public function getMockedUser(): array
-    {
-        // $this->mocker();
-
-        return array('first_name' => $this->first_name,
-                    'last_name' => $this->last_name,
-                    'email' => $this->email,
-                    'gender' => $this->gender,
-                    'ip_address' => $this->ip_address,
-                    'created_at' => $this->created_at,
-                    // 'updated_at' => $this->updated_at
-                );
+        return [
+            'first_name' => 'User Dummy first name',
+            'last_name' => 'User Dummy last name',
+            'email' => 'user@example.com',
+            'gender' => 'User dummy gender',
+            'ip_address' => 'User dummy ip 1212',
+            'created_at' => $date->format("Y-m-d H:i:s")
+        ];
     }
 
     public function mockerUpdate()
     {        
         $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
         
-        $this->first_name ='new X User Dummy first name';
-        $this->last_name = 'new X User Dummy last name';
-        $this->email = 'newXuser@example.com';
-        $this->gender = 'new X User dummy gender';
-        $this->ip_address = 'new 12.123.1234.2';
-        $this->updated_at = $date->format("Y-m-d H:i:s");
-        
-        return $this;
-    }
-
-    public function getMockedUpdatedUser(): array
-    {
-        // $this->mocker();
-
-        return array('first_name' => $this->first_name,
-                    'last_name' => $this->last_name,
-                    'email' => $this->email,
-                    'gender' => $this->gender,
-                    'ip_address' => $this->ip_address,
-                    'created_at' => $this->created_at,
-                    'updated_at' => $this->updated_at
-                );
-    }
-
-    
-
-     
+        return [
+            'first_name' => 'new X User Dummy first name',
+            'last_name' =>  'new X User Dummy last name',
+            'email' =>  'newXuser@example.com',
+            'gender' =>  'new X User dummy gender',
+            'ip_address' =>  'new 12.123.1234.2',
+            'updated_at' =>  $date->format("Y-m-d H:i:s")
+        ];
+    }     
 
 }

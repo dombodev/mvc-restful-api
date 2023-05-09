@@ -3,6 +3,7 @@ namespace ApiSimulatedURI\Classes;
 
 use ApiSimulatedURI\Models\User;
 use ApiSimulatedURI\Models\Movie;
+use ApiSimulatedURI\Classes\Database;
 
 //TODO: use Faker?
 class ResourceFactory

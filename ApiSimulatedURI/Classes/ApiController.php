@@ -51,155 +51,99 @@ class ApiController
                     if (is_null($requestData['id'])) {
                         switch ($requestData['resource']) {
                             case 'users': 
-                                // $collection = $this->model->getUsers();
                                 $users = $this->user->getAll();
-                                // var_dump($collection);
-                                http_response_code(200);
-                                // return json_encode($users);
-                                return json_encode([
-                                    'status_code' => http_response_code(),
-                                    'request' => 'GET',
-                                    'resource' => $requestData['resource'],
-                                    'records' => $users
-                                 ]);
+                                return $this->successfullGetResponse($requestData['resource'], $users);
                             break;
                             case 'movies': 
-                                // $collection = $this->model->getMovies();
                                 $movies = $this->movie->getAll();
-
-                                http_response_code(200);
-                                // return json_encode($movies);
-                                return json_encode([
-                                    'status_code' => http_response_code(),
-                                    'request' => 'GET',
-                                    'resource' => $requestData['resource'],
-                                    'records' => $movies
-                                 ]);
+                                return $this->successfullGetResponse($requestData['resource'], $movies);
                             break;
                             default:
-                                http_response_code(404);
-                                // return json_encode([
-                                //     'error' => 'Resource not found'
-                                // ]);
-                                return json_encode([
-                                    'status_code' => http_response_code(),
-                                    'request' => 'GET',
-                                    'resource' => $requestData['resource'],
-                                    'error' => 'Resource not found'
-                                 ]);
+                                return $this->failedGetResponse($requestData['resource'], 'Resource not found');
                             break;
                         }
-
                     }
-                    $resourceID = $this->model->getById($requestData['resource'], $requestData['id']);
-                    if (empty($resourceID)) {
-                        http_response_code(404);
-                        // return json_encode([
-                        //     'error' => 'Resource id not found'
-                        // ]);
-                        return json_encode([
-                            'status_code' => http_response_code(),
-                            'request' => 'GET',
-                            'resource' => $requestData['resource'],
-                            'error' => 'Resource id not found'
-                         ]);
+                    // Got request ID
+                    switch ($requestData['resource']) {
+                        case 'users':
+                            $user = $this->user->getByID($requestData['id']);
+                            if (!empty($user)) {
+                                return $this->successfullGetResponse($requestData['resource'], $user);
+                            }
+                            return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
+                        break;
+                        case 'movies':
+                            $movie = $this->movie->getByID($requestData['id']);
+                            if (!empty($movie)) {
+                                return $this->successfullGetResponse($requestData['resource'], $movie);
+                            }
+                            return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
+                        break;
                     }
-                    http_response_code(200);
-                    // return json_encode($resourceID);
-                    return json_encode([
-                        'status_code' => http_response_code(),
-                        'request' => 'GET',
-                        'resource' => $requestData['resource'],
-                        'records' => $resourceID
-                     ]);
-                    break;
                 case 'POST':
                     if (is_null($requestData['id'])) {
-                        $mockResource = ResourceFactory::createMockObject($requestData['resource']);
-                        // var_dump($mockResource);exit;
-                        $result = $this->model->save($mockResource);
-                        http_response_code(201);
-                        return json_encode([
-                            'status_code' => http_response_code(),
-                            'request' => 'POST',
-                            'resource' => $requestData['resource'],
-                            'created' => $result['created'],
-                            'records' => $result['last_record']
-                         ]);
-                        exit();
+                        switch ($requestData['resource']) {
+                            case 'users':
+                                $userMocker = $this->user->mocker();
+                                $result = $this->user->save($userMocker);
+
+                                return $this->successfulPostResponse($requestData['resource'], $result);
+                            break;
+                            case 'movies':
+                                $movieMocker = $this->movie->mocker();
+                                $result = $this->movie->save($movieMocker);
+
+                                return $this->successfulPostResponse($requestData['resource'], $result);
+                            break;
+                        }
                     } 
-                    http_response_code(400);
-                    return json_encode([
-                        'status_code' => http_response_code(),
-                        'request' => 'POST',
-                        'resource' => $requestData['resource'],
-                        'error' => 'Invalid POST request'
-                     ]);
-                     break;
+                    return $this->failedPostResponse($requestData['resource'], 'Invalid POST request');
+                    break;
                 case 'PUT':  
                     if (!is_null($requestData['id'])) {
-                        $result = $this->model->update($requestData['resource'], $requestData['id']);
-                        if ( !$result) {
-                            http_response_code(404);
-                            return json_encode([
-                                'status_code' => http_response_code(),
-                                'request' => 'PUT',
-                                'resource' => $requestData['resource'],
-                                'error' => 'Resource id not found'
-                             ]); 
-                             exit();   
+                        switch ($requestData['resource']) {                            
+                            case 'users':
+                                $result = $this->user->update($requestData['id']);                                   
+                                if (!$result) {
+                                    return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
+                                }
+                                return $this->successfulPutResponse($requestData['resource'], $result);
+                            break;
+                            case 'movies':
+                                $result = $this->movie->update($requestData['id']);                                   
+                                if (!$result) {
+                                    return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
+                                }
+                                return $this->successfulPutResponse($requestData['resource'], $result);
+                            break;
                         }
-                        http_response_code(201);
-                        return json_encode([
-                            'status_code' => http_response_code(),
-                            'request' => 'GET',
-                            'resource' => $requestData['resource'],
-                            'updated' => $result['id'],
-                            'records' => $result['updated']
-                         ]);
-                         exit();
                     }
-                    http_response_code(400);
-                    return json_encode([
-                        'status_code' => http_response_code(),
-                        'request' => 'PUT',
-                        'resource' => $requestData['resource'],
-                        'error' => 'Invalid PUT request'
-                     ]);
-                     break; 
-                     exit();
+                    return $this->invalidPutResponse($requestData['resource'], 'Invalid PUT request');
+                    break; 
                 case 'DELETE': 
                     if (!is_null($requestData['id'])) {
-                        $result = $this->model->delete($requestData['resource'], $requestData['id']);
+                        switch ($requestData['resource']) {
+                            case 'users':
+                                $result = $this->user->delete($requestData['id']);
 
-                        if (!$result) {
-                            http_response_code(404);
-                            return json_encode([
-                                'status_code' => http_response_code(),
-                                'request' => 'DELETE',
-                                'resource' => $requestData['resource'],
-                                'error' => 'Resource id not found'
-                             ]); 
-                             exit(); 
+                                if (!$result) {
+                                    return $this->failedDeleteResponse($requestData['resource'], 'Resource id not found');
+                                }
+                                return $this->successfulDeleteResponse($requestData['resource'], $result);
+                            break;
+                            case 'movies':
+                                $result = $this->movie->delete($requestData['id']);
+
+                                if (!$result) {
+                                    return $this->failedDeleteResponse($requestData['resource'], 'Resource id not found');
+                                }
+                                return $this->successfulDeleteResponse($requestData['resource'], $result);
+                            break;
                         }
-                        http_response_code(200);
-                        return json_encode([
-                            'status_code' => http_response_code(),
-                            'request' => 'DELETE',
-                            'resource' => $requestData['resource'],
-                            'updated' => $result['id'],
-                            'records' => $result['updated']
-                         ]);
+                        
                     }
-                    http_response_code(400);
-                    return json_encode([
-                        'status_code' => http_response_code(),
-                        'request' => 'DELETE',
-                        'resource' => $requestData['resource'],
-                        'error' => 'Invalid DELETE request'
-                     ]);
-                     break;
-                     exit(); 
+                    return $this->invalidDeleteRequest($requestData['resource'], 'Invalid DELETE request');
+                break;
              default:
                     throw new \Exception(json_encode([
                         'error' => "Request type not allowed"
@@ -219,19 +163,133 @@ class ApiController
     {
         switch ($requestData['ajax_rest_form_resource']) {
             case 'users': 
-                $collection = $this->model->getUsers();
-                // http_response_code(200);
-                return $collection;
-                exit();
+                $users = $this->user->getAll();
+                http_response_code(200);
+                return $users;
             break;
             case 'movies': 
-                $collection = $this->model->getMovies();
-                // http_response_code(200);
-                return $collection;
-                exit();
+                $movie = $this->movie->getAll();
+                http_response_code(200);
+                return $movie;
             break;
         }
     }
-        
+
+    /**
+     * Get response
+     * 
+     */
+    protected function successfullGetResponse($resource, $data)
+    {
+        http_response_code(200);        
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'GET',
+            'resource' => $resource,
+            'records' => $data
+        ]);
+    }
+
+    protected function failedGetResponse($resource, $message)
+    {
+        http_response_code(404);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'GET',
+            'resource' => $resource,
+            'error' => $message
+        ]);
+    }
+
+    protected function successfulPostResponse($resource, $data)
+    {
+        http_response_code(201);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'POST',
+            'resource' => $resource,
+            'created' => $data['created'],
+            'records' => $data['last_record']
+            ]);
+    }
+
+    protected function failedPostResponse($resource, $message)
+    {
+        http_response_code(400);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'POST',
+            'resource' => $resource,
+            'error' => $message
+            ]);
+    }
+
+    protected function successfulPutResponse($resource, $data)
+    {
+        http_response_code(201);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'GET',
+            'resource' => $resource,
+            'updated' => $data['id'],
+            'records' => $data['updated']
+        ]);
+    }
+
+    protected function failedPutResponse($resource, $message)
+    {
+        http_response_code(404);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'PUT',
+            'resource' => $resource,
+            'error' => $message
+        ]);   
+    }
+
+    protected function invalidPutResponse($resource, $message)
+    {
+        http_response_code(400);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'PUT',
+            'resource' => $resource,
+            'error' => $message
+        ]);
+    }
+     
+    protected function failedDeleteResponse($resource, $message)
+    {
+        http_response_code(404);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'DELETE',
+            'resource' => $resource,
+            'error' => $message
+        ]); 
+    }
+
+    protected function successfulDeleteResponse($resource, $data)
+    {
+        http_response_code(200);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'DELETE',
+            'resource' => $resource,
+            'updated' => $data['id'],
+            'records' => $data['updated']
+        ]);
+    }
+
+    protected function invalidDeleteRequest($resource, $message)
+    {
+        http_response_code(400);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'request' => 'DELETE',
+            'resource' => $resource,
+            'error' => $message
+        ]);
+    }
         
 }
