@@ -11,11 +11,11 @@ class Movie
     private $year;
     private $created_at;
     private $updated_at;
-    private Database $database;
+    private $database;
 
     public function __construct(Database $database)
     {
-        $this->database = $database;
+        $this->database = $database->getConnection();
     }
 
      /**
@@ -26,7 +26,10 @@ class Movie
     {
         $sql = "SELECT * FROM movies";
 
-        $result = $this->database->sqlQuery($sql);
+        // $result = $this->database->sqlQuery($sql); // refactor to move logic into the db?
+        $stmt = $this->database->query($sql, \PDO::FETCH_ASSOC);
+        $result = $stmt->fetchAll();
+        
         return $result;
     }
 
@@ -38,28 +41,11 @@ class Movie
     {
         $sql = "SELECT * FROM movies WHERE id=:id";
         
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
-    }
-    
-    /**
-     * Create mock data for new movie creation
-     * @return array
-     */
-    public function mocker()
-    {
-        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
-
-        return [
-            'name' => 'Movie Dummy name',
-            'country' =>  'Movie Dummy country',
-            'info' =>  '{"actors": "Silvester Stalone", "boxoffice": "99000"}',
-            'year' =>  'Movie Dummy year',
-            'created_at' =>  $date->format("Y-m-d H:i:s")
-        ];
     }
 
     public function save($movieMocker)
@@ -68,7 +54,7 @@ class Movie
                  (name, country, info, year, created_at)
                  VALUES 
                  (:name, :country, :info, :year, :created_at)";
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
 
         $stmt->bindParam(':name', $movieMocker['name'], \PDO::PARAM_STR);
         $stmt->bindParam(':country', $movieMocker['country'], \PDO::PARAM_STR);
@@ -101,7 +87,7 @@ class Movie
     {
         $sql = "SELECT * FROM movies WHERE id = :id";
         
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
@@ -121,7 +107,7 @@ class Movie
                         updated_at = :updated_at
                     WHERE id= :id";
 
-            $stmt = $this->database->getConnection()->prepare($sql);
+            $stmt = $this->database->prepare($sql);
             $stmt->bindParam(':name', $name, \PDO::PARAM_STR);
             $stmt->bindParam(':country', $country, \PDO::PARAM_STR);
             $stmt->bindParam(':info', $info, \PDO::PARAM_STR);
@@ -147,7 +133,7 @@ class Movie
     {
         $sql = "SELECT * FROM movies WHERE id = :id";
                 
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
@@ -157,7 +143,7 @@ class Movie
                     WHERE id= :id
                     ";
 
-            $stmt = $this->database->getConnection()->prepare($sql);
+            $stmt = $this->database->prepare($sql);
             $stmt->bindParam(':id', $id);
             $stmt->execute();
 
@@ -181,7 +167,7 @@ class Movie
                  ORDER BY id DESC
                  LIMIT 1
                  ";
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
 
         $stmt->execute();
         $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -189,7 +175,28 @@ class Movie
         return $result;
     }
 
-    public function mockerUpdate()
+    /**
+     * Create mock data for new movie creation, used for POST/create requests
+     * @return array
+     */
+    public function mocker(): array
+    {
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
+
+        return [
+            'name' => 'Movie Dummy name',
+            'country' =>  'Movie Dummy country',
+            'info' =>  '{"actors": "Silvester Stalone", "boxoffice": "99000"}',
+            'year' =>  'Movie Dummy year',
+            'created_at' =>  $date->format("Y-m-d H:i:s")
+        ];
+    }
+
+    /**
+     * Return mock data, used with PUT/update requests
+     * @return array
+     */
+    public function mockerUpdate(): array
     {        
         $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
 

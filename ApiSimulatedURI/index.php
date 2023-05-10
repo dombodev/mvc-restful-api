@@ -1,8 +1,9 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// Custom ini settings
+declare(strict_types=1);
+require('../config/bootstrap.php');
 
-// Autoload our classes/namespaces
+// Autoloader for our classes/namespaces
 require('../config/autoloader.php');
 Autoloader::autoloadClasses();
 

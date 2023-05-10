@@ -5,7 +5,7 @@ use ApiSimulatedURI\Models\User;
 use ApiSimulatedURI\Models\Movie;
 use ApiSimulatedURI\Classes\Database;
 
-//TODO: use Faker?
+//TODO: use Faker lib?
 class ResourceFactory
 {
     protected static function generateUsers()

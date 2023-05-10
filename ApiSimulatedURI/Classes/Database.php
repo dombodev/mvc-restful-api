@@ -36,10 +36,6 @@ class Database
                 \PDO::ATTR_STRINGIFY_FETCHES => false
             ]);
         }
-        
-        // $this->connection->exec("SET time_zone='+03:00';");
-        // $this->connection->exec("SET GLOBAL time_zone = 'Europe/Sofia';");
-
         return $this->connection;
     }
 

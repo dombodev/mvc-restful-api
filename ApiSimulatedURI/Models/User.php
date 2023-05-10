@@ -10,13 +10,12 @@ class User
     private $gender;
     private $ip_address;
     private $created_at;
-    private $updated_at;
-    // private $date = new \Datetime();
+    private $updated_at;    
     private $database;
 
     public function __construct(Database $database)
     {
-        $this->database = $database;
+        $this->database = $database->getConnection();
     }
 
     /**
@@ -27,20 +26,23 @@ class User
     {
         $sql = "SELECT * FROM users";
 
-        $result = $this->database->sqlQuery($sql);
+        // $result = $this->database->sqlQuery($sql); // refactor to move logic into the db?
+        $stmt = $this->database->query($sql, \PDO::FETCH_ASSOC);
+        $result = $stmt->fetchAll();
+        
         return $result;
     }
     
     /**
      * Get user by ID
-     * @param $id
+     * @param string $id
      * @return array
      */
-    public function getByID(int $id): ?array
+    public function getByID(string $id): ?array
     {
         $sql = "SELECT * FROM users WHERE id=:id";
         
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
         $stmt->execute();
 
@@ -59,7 +61,7 @@ class User
                     VALUES 
                     (:first_name, :last_name, :email, :gender, :ip_address, :created_at)
                 ";
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
 
         $stmt->bindParam(':first_name', $userMocker['first_name'], \PDO::PARAM_STR);
         $stmt->bindParam(':last_name', $userMocker['last_name'], \PDO::PARAM_STR);
@@ -92,7 +94,7 @@ class User
     {
         $sql = "SELECT * FROM users WHERE id = :id";
         
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
@@ -112,7 +114,7 @@ class User
                             updated_at = :updated_at
                         WHERE id= :id";
 
-                $stmt = $this->database->getConnection()->prepare($sql);
+                $stmt = $this->database->prepare($sql);
                 $stmt->bindParam(':first_name', $first_name, \PDO::PARAM_STR);
                 $stmt->bindParam(':last_name', $last_name, \PDO::PARAM_STR);
                 $stmt->bindParam(':email', $email, \PDO::PARAM_STR);
@@ -139,7 +141,7 @@ class User
     {
         $sql = "SELECT * FROM users WHERE id = :id";
                 
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
@@ -149,7 +151,7 @@ class User
                     WHERE id= :id
                     ";
 
-            $stmt = $this->database->getConnection()->prepare($sql);
+            $stmt = $this->database->prepare($sql);
             $stmt->bindParam(':id', $id);
             $stmt->execute();
 
@@ -174,7 +176,7 @@ class User
                  ORDER BY id DESC
                  LIMIT 1
                  ";
-        $stmt = $this->database->getConnection()->prepare($sql);
+        $stmt = $this->database->prepare($sql);
 
         $stmt->execute();
         $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -183,10 +185,9 @@ class User
     }
 
     /**
-     * Create mock data for new user creation
+     * Create mock data for new movie creation, used for POST/create requests
      * @return array
      */
-
     public function mocker(): array
     {        
         $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
@@ -201,16 +202,20 @@ class User
         ];
     }
 
-    public function mockerUpdate()
+    /**
+     * Return mock data, used with PUT/update requests
+     * @return array
+     */
+    public function mockerUpdate(): array
     {        
         $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
         
         return [
-            'first_name' => 'new X User Dummy first name',
-            'last_name' =>  'new X User Dummy last name',
-            'email' =>  'newXuser@example.com',
-            'gender' =>  'new X User dummy gender',
-            'ip_address' =>  'new 12.123.1234.2',
+            'first_name' => 'Updated User Dummy first name',
+            'last_name' =>  'Updated User Dummy last name',
+            'email' =>  'updateduser@example.com',
+            'gender' =>  'Updated User dummy gender',
+            'ip_address' =>  'updated.12.123.1234.2',
             'updated_at' =>  $date->format("Y-m-d H:i:s")
         ];
     }     
