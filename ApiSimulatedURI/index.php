@@ -3,11 +3,7 @@
 declare(strict_types=1);
 require('../config/bootstrap.php');
 
-// Autoloader for our classes/namespaces
-require('../config/autoloader.php');
-Autoloader::autoloadClasses();
-
-// Use API objects list
+// Use APIUri objects list
 use ApiSimulatedURI\Classes\ApiController;
 
 // Instantiate the front controller
@@ -24,7 +20,7 @@ if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQU
 
 // Handle curl request
 // Collect data for the incoming request and sets the {id} and {resource} 
-// $requestData['payload'] = (array) json_decode(file_get_contents('php://input'), true);
+// $requestData['payload'] = (array) json_decode(file_get_contents('php://input'), true); // .. custom put data 
 $requestData['method'] = $_SERVER['REQUEST_METHOD'];
 $requestURI = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -32,8 +28,6 @@ $pathParts = explode('/', $requestURI);
 $requestData['id'] = end($pathParts) == '' ? null : end($pathParts);
 $requestData['resource'] = prev($pathParts);
 
-// print_r($requestData); exit;
-$responseData = $apiController->processRequest($requestData);
-// var_dump($reponseData);
 // Return the response
+$responseData = $apiController->processRequest($requestData);
 echo $responseData;

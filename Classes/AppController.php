@@ -27,7 +27,6 @@ class AppController
 
     public function handleRequest()
     {
-        // var_dump($_SESSION, $requestData, $this->validator);
         if ( $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit']) && $_POST['submit'] == 'submit') {
             // Validate the form before sending to the API
             $validatedForm = Validator::validateForm($_POST);            
@@ -38,13 +37,9 @@ class AppController
 
             ### API request to ApiSimulatedURI/indeex, via the Request object => then use the ApiController for routing ? 
             $apiResponse = $this->request->execute($validatedForm);
-            // var_dump($apiResponse, json_decode($apiResponse, true));
-            // var_dump(http_response_code(), $apiResponse, get_headers("http://training.local/api2/public/index.php"));
 
-            // $this->view->renderTemplate('table', json_decode($apiResponse, true));
+            // Render the view with the response data
             $this->view->render('response', 
-                // compact('result')
-                //'status' => 'success',
                 json_decode($apiResponse, true)
             );
         }else{

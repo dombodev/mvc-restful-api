@@ -45,114 +45,108 @@ class ApiController
             exit;
         }
 
-        ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API
-         try {
-            switch ($requestData['method']) {
-                case 'GET':
-                    if (is_null($requestData['id'])) {
-                        switch ($requestData['resource']) {
-                            case 'users': 
-                                $users = $this->user->getAll();
-                                return $this->successfullGetResponse($requestData['resource'], $users);
-                            break;
-                            case 'movies': 
-                                $movies = $this->movie->getAll();
-                                return $this->successfullGetResponse($requestData['resource'], $movies);
-                            break;
-                            default:
-                                return $this->failedGetResponse($requestData['resource'], 'Resource not found');
-                            break;
-                        }
+        ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API         
+        switch ($requestData['method']) {
+            case 'GET':
+                if (is_null($requestData['id'])) {
+                    switch ($requestData['resource']) {
+                        case 'users': 
+                            $users = $this->user->getAll();
+                            return $this->successfullGetResponse($requestData['resource'], $users);
+                        break;
+                        case 'movies': 
+                            $movies = $this->movie->getAll();
+                            return $this->successfullGetResponse($requestData['resource'], $movies);
+                        break;
+                        default:
+                            return $this->failedGetResponse($requestData['resource'], 'Resource not found');
+                        break;
                     }
-                    // Got request ID
+                }
+                // Got request ID
+                switch ($requestData['resource']) {
+                    case 'users':
+                        $user = $this->user->getByID($requestData['id']);
+                        if (!empty($user)) {
+                            return $this->successfullGetResponse($requestData['resource'], $user);
+                        }
+                        return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
+                    break;
+                    case 'movies':
+                        $movie = $this->movie->getByID($requestData['id']);
+                        if (!empty($movie)) {
+                            return $this->successfullGetResponse($requestData['resource'], $movie);
+                        }
+                        return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
+                    break;
+                }
+            case 'POST':
+                if (is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':
-                            $user = $this->user->getByID($requestData['id']);
-                            if (!empty($user)) {
-                                return $this->successfullGetResponse($requestData['resource'], $user);
-                            }
-                            return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
+                            $userMocker = $this->user->mocker();
+                            $result = $this->user->save($userMocker);
+
+                            return $this->successfulPostResponse($requestData['resource'], $result);
                         break;
                         case 'movies':
-                            $movie = $this->movie->getByID($requestData['id']);
-                            if (!empty($movie)) {
-                                return $this->successfullGetResponse($requestData['resource'], $movie);
-                            }
-                            return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
+                            $movieMocker = $this->movie->mocker();
+                            $result = $this->movie->save($movieMocker);
+
+                            return $this->successfulPostResponse($requestData['resource'], $result);
                         break;
                     }
-                case 'POST':
-                    if (is_null($requestData['id'])) {
-                        switch ($requestData['resource']) {
-                            case 'users':
-                                $userMocker = $this->user->mocker();
-                                $result = $this->user->save($userMocker);
-
-                                return $this->successfulPostResponse($requestData['resource'], $result);
-                            break;
-                            case 'movies':
-                                $movieMocker = $this->movie->mocker();
-                                $result = $this->movie->save($movieMocker);
-
-                                return $this->successfulPostResponse($requestData['resource'], $result);
-                            break;
-                        }
-                    } 
-                    return $this->failedPostResponse($requestData['resource'], 'Invalid POST request');
-                    break;
-                case 'PUT':  
-                    if (!is_null($requestData['id'])) {
-                        switch ($requestData['resource']) {                            
-                            case 'users':
-                                $result = $this->user->update($requestData['id']);                                   
-                                if (!$result) {
-                                    return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
-                                }
-                                return $this->successfulPutResponse($requestData['resource'], $result);
-                            break;
-                            case 'movies':
-                                $result = $this->movie->update($requestData['id']);                                   
-                                if (!$result) {
-                                    return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
-                                }
-                                return $this->successfulPutResponse($requestData['resource'], $result);
-                            break;
-                        }
-                    }
-                    return $this->invalidPutResponse($requestData['resource'], 'Invalid PUT request');
-                    break; 
-                case 'DELETE': 
-                    if (!is_null($requestData['id'])) {
-                        switch ($requestData['resource']) {
-                            case 'users':
-                                $result = $this->user->delete($requestData['id']);
-
-                                if (!$result) {
-                                    return $this->failedDeleteResponse($requestData['resource'], 'Resource id not found');
-                                }
-                                return $this->successfulDeleteResponse($requestData['resource'], $result);
-                            break;
-                            case 'movies':
-                                $result = $this->movie->delete($requestData['id']);
-
-                                if (!$result) {
-                                    return $this->failedDeleteResponse($requestData['resource'], 'Resource id not found');
-                                }
-                                return $this->successfulDeleteResponse($requestData['resource'], $result);
-                            break;
-                        }
-                        
-                    }
-                    return $this->invalidDeleteRequest($requestData['resource'], 'Invalid DELETE request');
+                } 
+                return $this->failedPostResponse($requestData['resource'], 'Invalid POST request');
                 break;
-             default:
-                    throw new \Exception(json_encode([
-                        'error' => "Request type not allowed"
-                    ]));
+            case 'PUT':  
+                if (!is_null($requestData['id'])) {
+                    switch ($requestData['resource']) {                            
+                        case 'users':
+                            $result = $this->user->update($requestData['id']);                                   
+                            if (!$result) {
+                                return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
+                            }
+                            return $this->successfulPutResponse($requestData['resource'], $result);
+                        break;
+                        case 'movies':
+                            $result = $this->movie->update($requestData['id']);                                   
+                            if (!$result) {
+                                return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
+                            }
+                            return $this->successfulPutResponse($requestData['resource'], $result);
+                        break;
+                    }
                 }
-            }catch(\Exception $ex){
-                echo $ex->getMessage();
-            }
+                return $this->invalidPutResponse($requestData['resource'], 'Invalid PUT request');
+                break; 
+            case 'DELETE': 
+                if (!is_null($requestData['id'])) {
+                    switch ($requestData['resource']) {
+                        case 'users':
+                            $result = $this->user->delete($requestData['id']);
+
+                            if (!$result) {
+                                return $this->failedDeleteResponse($requestData['resource'], 'Resource id not found');
+                            }
+                            return $this->successfulDeleteResponse($requestData['resource'], $result);
+                        break;
+                        case 'movies':
+                            $result = $this->movie->delete($requestData['id']);
+
+                            if (!$result) {
+                                return $this->failedDeleteResponse($requestData['resource'], 'Resource id not found');
+                            }
+                            return $this->successfulDeleteResponse($requestData['resource'], $result);
+                        break;
+                    }                    
+                }
+                return $this->invalidDeleteRequest($requestData['resource'], 'Invalid DELETE request');
+            break;
+            default:
+                return $this->invalidRequestType();
+            break;
+        }
     }       
 
     /**
@@ -165,19 +159,22 @@ class ApiController
         switch ($requestData['ajax_rest_form_resource']) {
             case 'users': 
                 $users = $this->user->getAll();
-                http_response_code(200);
                 return $users;
             break;
             case 'movies': 
                 $movie = $this->movie->getAll();
-                http_response_code(200);
                 return $movie;
+            break;
+            default:
+                return [
+                    'error' => "Invalid data requested"
+                ];
             break;
         }
     }
 
     /**
-     * Get response
+     * Self explanatory returns for the different types of requests
      * 
      */
     protected function successfullGetResponse($resource, $data)
@@ -211,7 +208,7 @@ class ApiController
             'resource' => $resource,
             'created' => $data['created'],
             'records' => $data['last_record']
-            ]);
+        ]);
     }
 
     protected function failedPostResponse($resource, $message)
@@ -222,7 +219,7 @@ class ApiController
             'request' => 'POST',
             'resource' => $resource,
             'error' => $message
-            ]);
+        ]);
     }
 
     protected function successfulPutResponse($resource, $data)
@@ -291,6 +288,12 @@ class ApiController
             'resource' => $resource,
             'error' => $message
         ]);
+    }
+
+    protected function invalidRequestType()
+    {
+        http_response_code(405);
+        header('Allow: GET, POST, PUT, DELETE');
     }
         
 }

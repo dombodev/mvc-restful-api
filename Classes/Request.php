@@ -15,10 +15,8 @@ class Request
             'id' => $resourceID
         );
 
-        // var_dump($parameters);
-        // Make the request to the api
+        // Make the request to the api and return the response
         $result = self::makeCurlRequest($parameters);
-        // var_dump($result);
         return $result;
     }
 
@@ -27,7 +25,6 @@ class Request
      */
     private static function makeCurlRequest(array $parameters)
     {
-        // var_dump($parameters);
         $curlHandle = curl_init();
 
         //NOTE: Base dir path to our API. Setted up apache server .htaccess to funnel the requests into index.php | $path

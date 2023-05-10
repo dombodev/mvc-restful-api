@@ -141,6 +141,14 @@ body {
       -webkit-text-fill-color: transparent;
     }
 
+    .content .java {
+      /* color: white !important; */
+      /* font-size: 72px; */
+      background: -webkit-linear-gradient(#c2d1a0, #2ae624);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
     /* Data separator */
     /* hr.data-view-separator {
       border: 10px solid green;
