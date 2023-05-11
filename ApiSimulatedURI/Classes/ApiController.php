@@ -5,7 +5,8 @@ namespace ApiSimulatedURI\Classes;
 // use Classes\View;
 use ApiSimulatedURI\Classes\Database;
 use Classes\Environment;
-use ApiSimulatedURI\Classes\ResourceFactory;
+use ApiSimulatedURI\Classes\Authentication;
+// use ApiSimulatedURI\Classes\ResourceFactory;
 
 use ApiSimulatedURI\Models\User;
 use ApiSimulatedURI\Models\Movie;
@@ -16,8 +17,9 @@ class ApiController
     private Environment $environment;
     private User $user;
     private Movie $movie;
+    private Authentication $authentication;
 
-    public function __construct()
+    public function __construct(Authentication $authentication)
     {
         $this->environment = new Environment();
         $env = $this->environment->getEnvAsArray();
@@ -26,6 +28,13 @@ class ApiController
 
         $this->user = new User($this->model);
         $this->movie = new Movie($this->model);
+
+        $this->authentication = $authentication;
+    }
+
+    protected function baseAuth()
+    {
+        return $this->authentication->base();
     }
 
     /**
@@ -36,6 +45,11 @@ class ApiController
      */
     public function processRequest(array $requestData, bool $ajax=false)
     {
+        // return '1';
+        // return print_r($_SERVER);
+        return $this->baseAuth();
+
+
         // Dynamic home page table data loading
         if($ajax){
             $result = $this->getAjaxData($requestData);            

@@ -5,14 +5,17 @@ class Request
 {
     public function execute(array $requestData)
     {
+        // var_dump($_POST);exit;
         // Normalize the parameters
         list('rest_form_method' => $method,
              'rest_form_resource' => $resource, 
-             'rest_form_resource_id' => $resourceID
+             'rest_form_resource_id' => $resourceID,
+             'api_key' => $apiKey,
              ) = $requestData;
         $parameters = array('method' => $method,
             'resource' => $resource,
-            'id' => $resourceID
+            'id' => $resourceID,
+            'api_key' => $apiKey,
         );
 
         // Make the request to the api and return the response
@@ -43,6 +46,7 @@ class Request
             // "Authorization: Client-ID bqOW0iZCklYbfAEm-hB1w7IYuXwV2jGgbxAXVJlurn8", // unsplash
             // "User-Agent: dummy-user",
             "Accept: application/json",
+            "X-API-KEY: ".$parameters['api_key']
             // "Authorization: Bearer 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",
         );
 

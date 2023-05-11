@@ -164,4 +164,14 @@
     color: rgba(0, 0, 0, 0.35);
     letter-spacing: 0.5pt;
   }
+
+  /* Login section */
+  .login {
+    background-position: right;
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    margin: 2em 2em 1em 1em;
+    font-size: 0.90em;
+  }
   
