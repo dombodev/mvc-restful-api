@@ -42,6 +42,8 @@ class Validator
                         throw new \Exception("Invalid value for $input");
                     }
                     $validated[$input] = $value;
+                }else if ($input == 'api_key' || $input == 'email'){ // the hidden fields for authentication, based on the SESSION
+                    $validated[$input] = $value;
                 }
             }catch(\Exception $ex){
                 echo $ex->getMessage();

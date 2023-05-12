@@ -32,9 +32,12 @@ class ApiController
         $this->authentication = $authentication;
     }
 
-    protected function baseAuth()
+    /**
+     * Http request validation for api token
+     */
+    protected function apiTokenAuth()
     {
-        return $this->authentication->base();
+        return $this->authentication->checkApiToken();
     }
 
     /**
@@ -45,9 +48,17 @@ class ApiController
      */
     public function processRequest(array $requestData, bool $ajax=false)
     {
-        // return '1';
-        // return print_r($_SERVER);
-        return $this->baseAuth();
+        // Authentication for the request
+        $authenticated = $this->apiTokenAuth();
+        // return json_encode(['records' => $authenticated]);
+        if (is_null($authenticated)) {
+            return $this->failedAuthentication('The response is not authenticated');
+            exit();
+        }
+        if ($authenticated === false) {
+            return $this->failedAuthentication('The credentials are not valid');
+            exit();
+        }
 
 
         // Dynamic home page table data loading
@@ -308,6 +319,15 @@ class ApiController
     {
         http_response_code(405);
         header('Allow: GET, POST, PUT, DELETE');
+    }
+
+    protected function failedAuthentication($message)
+    {
+        http_response_code(401);
+        return json_encode([
+            'status_code' => http_response_code(),
+            'error' => $message
+        ]);
     }
         
 }

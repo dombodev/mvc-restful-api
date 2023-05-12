@@ -11,11 +11,13 @@ class Request
              'rest_form_resource' => $resource, 
              'rest_form_resource_id' => $resourceID,
              'api_key' => $apiKey,
+             'email' => $email,
              ) = $requestData;
         $parameters = array('method' => $method,
             'resource' => $resource,
             'id' => $resourceID,
             'api_key' => $apiKey,
+            'email' => $email
         );
 
         // Make the request to the api and return the response
@@ -28,6 +30,7 @@ class Request
      */
     private static function makeCurlRequest(array $parameters)
     {
+        // var_dump($parameters);
         $curlHandle = curl_init();
 
         //NOTE: Base dir path to our API. Setted up apache server .htaccess to funnel the requests into index.php | $path
@@ -46,7 +49,9 @@ class Request
             // "Authorization: Client-ID bqOW0iZCklYbfAEm-hB1w7IYuXwV2jGgbxAXVJlurn8", // unsplash
             // "User-Agent: dummy-user",
             "Accept: application/json",
-            "X-API-KEY: ".$parameters['api_key']
+            "X-API-KEY: ".$parameters['api_key'],
+            "X-USER-EMAIL: ".$parameters['email'],
+            "BLA-BLA: DUMMMY"
             // "Authorization: Bearer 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",
         );
 

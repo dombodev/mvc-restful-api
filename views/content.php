@@ -5,7 +5,7 @@
   <div class="login">
     <p>User: <?php echo isset($_SESSION['user']) ? $_SESSION['user']['email'] : ''; ?></p>
     <p>Registered: <?php echo isset($_SESSION['user']['registered']) ? $_SESSION['user']['registered'] : '0000-00-00'; ?></p>
-    <?php echo !isset($_SESSION['user']) ? '<a href="../public/register.php" type="button" class="btn btn-success">Register</a>':
+    <?php echo !isset($_SESSION['user']) ? '<a href="../public/register.php" type="button" class="btn btn-success">Login</a>':
        '<a href="../public/login.php" type="button" class="btn btn-success">Profile</a>
        <a href="../public/logout.php" type="button" class="btn btn-danger">Logout</a>
        ';
@@ -42,8 +42,11 @@
               <label for="rest_form_resource_id">Resource identifier:</label>
               <input type="text" class="form-control resource my-2" id="rest_form_resource_id" placeholder="Recource id" name="rest_form_resource_id"/>
             </div>
+            <!-- Hidden csrf token for check when form submition -->
             <input type="hidden" class="form-control resource my-2" id="csrf_token" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>"/>
+            <!-- Hidden inputs for validating the request on the server -->
             <input type="hidden" class="form-control resource my-2" id="api_key" name="api_key" value="<?php echo $_SESSION['user']['api_key']; ?>"/>
+            <input type="hidden" class="form-control resource my-2" id="email" name="email" value="<?php echo $_SESSION['user']['email']; ?>"/>
             
             <button type="submit" name="submit" value="submit" class="btn btn-primary btn-customized mt-4">
               Make Request

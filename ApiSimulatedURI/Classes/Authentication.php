@@ -30,10 +30,25 @@ class Authentication
         // $this->movie = new Movie($this->model);
     }
 
-    public function base()
+    public function checkApiToken()
     {
-        // return '1111';
-        return print_r($_SERVER);
+        // return $_SERVER;
+        // return getallheaders();
+        // return true;
+        // return print_r($_SERVER);
+        // Failing some cases? 
+        if (!isset($_SERVER['HTTP_X_API_KEY']) || !isset($_SERVER['HTTP_X_USER_EMAIL'])) {
+            return null;
+            exit();
+        }
+        
+        list($apiToken, $email) = array($_SERVER['HTTP_X_API_KEY'], $_SERVER['HTTP_X_USER_EMAIL']);
+        $record = $this->login->apiTokenCompare($apiToken, $email);
+
+        if ($record == 0) {
+            return false;
+            exit();
+        }
     }
 
 }

@@ -16,11 +16,26 @@ class Login
         $this->database = $database->getConnection();
     }
 
-    public function auth()
-    {
-        echo 'incoming';
-        // var_dump($_SERVER);
+    /**
+     * Get api token and email from the HTTP request
+     */
+    public function apiTokenCompare($apiToken, $email)
+    {        
+        // return json_encode(['records' => [$apiToken, $email]]);
+        // echo json_encode(['records' => $_SERVER]);
         // Compare server api key vs database api key for the user
+        $sql = "SELECT id FROM login
+                WHERE api_key=:api_key 
+                AND email=:email
+                LIMIT 1
+                ";
+        $stmt = $this->database->prepare($sql);
+        $stmt->bindValue(':api_key', $apiToken, \PDO::PARAM_STR);
+        $stmt->bindValue(':email', $email, \PDO::PARAM_STR);
+        $stmt->execute();
+
+        $result = $stmt->rowCount();
+        return $result;
     }
 
     /**
