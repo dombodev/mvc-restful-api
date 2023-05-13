@@ -1,8 +1,7 @@
 <?php 
 // var_dump($env); 
-var_dump($data);
+// var_dump($data);
 // exit; ?>
-<!-- aaaaaaaaaaa -->
 <div class="container">
 <div class="card">
     <div class="face face1">

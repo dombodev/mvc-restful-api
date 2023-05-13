@@ -33,11 +33,12 @@ class ApiController
     }
 
     /**
-     * Http request validation for api token
+     * Http request validation for api token & email
+     * @return mixed
      */
-    protected function apiTokenAuth()
+    protected function apiCredentialsAuth()
     {
-        return $this->authentication->checkApiToken();
+        return $this->authentication->authHttpRequest();
     }
 
     /**
@@ -49,8 +50,8 @@ class ApiController
     public function processRequest(array $requestData, bool $ajax=false)
     {
         // Authentication for the request
-        $authenticated = $this->apiTokenAuth();
-        // return json_encode(['records' => $authenticated]);
+        $authenticated = $this->apiCredentialsAuth();
+        // return json_encode(['records' => $authenticated]); // delete
         if (is_null($authenticated)) {
             return $this->failedAuthentication('The response is not authenticated');
             exit();
@@ -61,7 +62,7 @@ class ApiController
         }
 
 
-        // Dynamic home page table data loading
+        // Dynamic home page table data loading via ajax
         if($ajax){
             $result = $this->getAjaxData($requestData);            
             return json_encode([
