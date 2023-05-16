@@ -1,9 +1,10 @@
 <?php
-// Autoload our classes/namespaces
-require('../config/autoloader.php');
-Autoloader::autoloadClasses();
+// Required | Included
+require (__DIR__.'/../config/autoloader.php');
 
-// Use definitions list
+Autoloader::autoloadClasses(); // autoloader
+
+// Uses Class|Namespace 
 use Classes\AppController;
 
 // Instantiating the AppController form managing routes|requests

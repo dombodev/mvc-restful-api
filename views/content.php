@@ -1,6 +1,3 @@
-<?php
-// session_start();
-// var_dump($_SESSION, $_COOKIE); ?>
 <div>
   <div class="login">
     <p>User: <?php echo isset($_SESSION['user']) ? $_SESSION['user']['email'] : ''; ?></p>
@@ -10,7 +7,6 @@
        <a href="../public/logout.php" type="button" class="btn btn-danger">Logout</a>
        ';
       ?>
-    <!-- <a href="../public/register.php" type="button" class="btn btn-success">Register</a> -->
     <!-- <select>Choose API Authentication type</select> -->
   </div>
         <div class="row align-items-center" style="height: 100vh;">

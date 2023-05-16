@@ -1,16 +1,14 @@
 <?php
 namespace ApiSimulatedURI\Classes;
 
-// session_start(); // Start the session
 class Validator
 {
     public static function validateForm(array $request) : ?array
     {
         unset($request['submit']);
         $validated = [];
-        // var_dump($request);
+        
         foreach($request as $input => $value){
-            // TODO: validate filter_var
             $value = htmlspecialchars($value);
 
             try{

@@ -1,20 +1,19 @@
 <?php
 // Custom ini settings
 declare(strict_types=1);
-require('../config/bootstrap.php');
 
-// Use APIUri objects list
+// Required | Included
+require(__DIR__.'/../config/bootstrap.php');
+
+// Uses Class|Namespace 
 use ApiSimulatedURI\Classes\ApiController;
 use ApiSimulatedURI\Classes\Authentication;
 
 // Instantiate the Authentication class
 $auth = new Authentication();
+
 // Instantiate the front controller
 $apiController = new ApiController($auth);
-
-// Base Server Authentication
-// echo json_encode(['data' => $apiController->baseAuth()]);
-
 
 // Handle detected ajax requests to the script, returning json encoded response
 if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {

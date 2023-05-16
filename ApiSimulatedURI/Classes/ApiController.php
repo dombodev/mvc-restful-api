@@ -1,13 +1,13 @@
 <?php
+// Custom ini settings
 declare(strict_types=1);
+
 namespace ApiSimulatedURI\Classes;
 
-// use Classes\View;
+// Uses Class|Namespace 
 use ApiSimulatedURI\Classes\Database;
 use Classes\Environment;
 use ApiSimulatedURI\Classes\Authentication;
-// use ApiSimulatedURI\Classes\ResourceFactory;
-
 use ApiSimulatedURI\Models\User;
 use ApiSimulatedURI\Models\Movie;
 
@@ -51,6 +51,7 @@ class ApiController
     {
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
+        // var_dump($authenticated);exit();
         // return json_encode(['records' => $authenticated]); // delete
         if (is_null($authenticated)) {
             return $this->failedAuthentication('The response is not authenticated');

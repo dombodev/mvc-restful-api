@@ -5,7 +5,6 @@ class Request
 {
     public function execute(array $requestData)
     {
-        // var_dump($_POST);exit;
         // Normalize the parameters
         list('rest_form_method' => $method,
              'rest_form_resource' => $resource, 

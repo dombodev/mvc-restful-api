@@ -1,9 +1,6 @@
 <?php
 namespace ApiSimulatedURI\Classes;
 
-use ApiSimulatedURI\Models\User;
-
-// TODO: Move to the model implementation into each model class
 class Database
 {
     private $host;

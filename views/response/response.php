@@ -1,7 +1,4 @@
-<?php 
-// var_dump($env); 
-// var_dump($data);
-// exit; ?>
+<?php // var_dump($data); ?>
 <div class="container">
 <div class="card">
     <div class="face face1">
@@ -12,10 +9,9 @@
       </div>
     </div>
     <div class="face face2">
-      <h2><a href="http://training.local/api2/public/index.php"> Go Back </a></h2>
+     <h2><a href="index.php"> Home </a></h2> 
     </div>
   </div>
-
 
   <div class="card">
     <div class="face face1">
@@ -37,8 +33,7 @@
     <div class="face face1">
       <div class="content">
         <span class="stars"></span>
-        <h2 class="python">{????}</h2>
-        <?php //var_dump($data); exit;
+        <?php
             foreach ($data['records'] as $index => $record) {
               foreach ($record as $key => $value) {
                 echo '
@@ -47,7 +42,6 @@
                 }
                 echo '<hr class="border border-danger border-3 opacity-50"/>';
               } ?>
-        <!-- <p class="python"><?php //echo $data[0]['first_name']; ?></p> -->
       </div>
     </div>
     <div class="face face2">

@@ -1,12 +1,12 @@
 <?php
 namespace Classes;
 
+// Uses Class|Namespace 
 use Classes\View;
 use Classes\Request;
-
 use ApiSimulatedURI\Classes\Validator;
 
-session_start(); // Session start
+session_start(); // session
 class AppController
 {
     private View $view;    

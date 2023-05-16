@@ -1,7 +1,9 @@
 <?php
 namespace ApiSimulatedURI\Models;
 
+// Uses Class|Namespace 
 use ApiSimulatedURI\Classes\Database;
+
 class User
 {
     private $first_name;

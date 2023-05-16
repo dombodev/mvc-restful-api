@@ -1,10 +1,13 @@
 <?php
+// Custom ini settiongs
 declare(strict_types=1);
+
 namespace ApiSimulatedURI\Classes;
 
+// Uses Class|Namespace 
 use ApiSimulatedURI\Classes\Database;
 use Classes\Environment;
-use ApiSimulatedURI\Models\Login;
+use Classes\Login;
 class Authentication
 {
     private Database $model;    
@@ -18,7 +21,7 @@ class Authentication
 
         $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
 
-        $this->login = new Login($this->model);
+        $this->login = new Login();
     }
 
     /**
@@ -29,7 +32,6 @@ class Authentication
     {
         if ( !isset($_SERVER['HTTP_X_API_KEY']) || !isset($_SERVER['HTTP_X_USER_EMAIL']) ) {
             return null;
-            exit();
         }
         
         // Check db credentials
@@ -38,7 +40,6 @@ class Authentication
         
         if ($record == 0) {
             return false;
-            exit();
         }
 
         return true;

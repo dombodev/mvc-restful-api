@@ -1,0 +1,135 @@
+<?php
+namespace Classes;
+
+// Uses Class|Namespace 
+use ApiSimulatedURI\Classes\Database;
+use Classes\Environment;
+use Classes\Traits\SessionHandlerTrait;
+class Login
+{
+    use SessionHandlerTrait;
+
+    private $username;
+    private $email;
+    private $password;
+    private $apiKey;
+    private $created_at;
+    private $database;
+    private $environment;
+    private $databaseConnection;
+    public function __construct()
+    {
+        $environment = new Environment();
+        $env = $environment->getEnvAsArray();
+
+        $database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
+        $this->databaseConnection = $database->getConnection();
+    }
+
+    /**
+     * Get login user based on api_token and email
+     * @return int
+     */
+    public function apiTokenCompare($apiToken, $email): int
+    {
+        $sql = "SELECT id FROM login
+                WHERE api_key=:api_key 
+                AND email=:email
+                LIMIT 1
+                ";
+        $stmt = $this->databaseConnection->prepare($sql);
+        $stmt->bindValue(':api_key', $apiToken, \PDO::PARAM_STR);
+        $stmt->bindValue(':email', $email, \PDO::PARAM_STR);
+        $stmt->execute();
+
+        $result = $stmt->rowCount();
+        return $result;
+    }
+
+     /**
+     * Check if email is registered
+     * @return mixed
+     */
+    public function checkUser()
+    {
+        // $email = $_POST['email']; // secure the post params!
+        $password = htmlspecialchars($_POST['password'], ENT_QUOTES);
+
+        $registered = $this->checkRegisteredEmail();
+
+        // var_dump($registered); exit();
+        if (!is_null($registered)) {
+            if (password_verify($password, $registered[0]['password'])) { // ? indexed
+                // echo 'Password verified';
+                $this->initUserSession($registered[0]); // session handle
+                return true;
+            }else{
+                // echo 'Password not verified';
+                return false;
+            }
+        }else{
+            // no user
+            return null;
+            // header('Location: register.php?unknown=true');
+        }
+    }
+
+    /**
+     * Check if email is registered
+     * @return array|null
+     */
+    public function checkRegisteredEmail(): ?array
+    {
+        $email = htmlspecialchars($_POST['email']);
+        $sql = "SELECT * FROM login
+                WHERE email LIKE '%".$email."%' 
+                LIMIT 1
+                ";
+        
+        $stmt = $this->databaseConnection->prepare($sql);
+        $stmt->execute();
+        
+        // $result = (int) $stmt->rowCount();
+        $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        return empty($result) ? null : $result;
+    }
+
+    /**
+     * Save registered user to login table
+     */
+    public function save()
+    {
+        $sql = "INSERT INTO login (username, email, password, api_key, created_at)
+            VALUES (:username, :email, :password, :api_key, :created_at)";
+            
+        $stmt = $this->databaseConnection->prepare($sql);
+        
+        $password_hash = password_hash($_POST["password"], PASSWORD_DEFAULT); // Generate password hash
+        $api_key = bin2hex(random_bytes(16)); // Generate API key
+
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
+        $date = $date->format("Y-m-d H:i:s");
+
+        $stmt->bindValue(":username", $_POST["username"], \PDO::PARAM_STR);
+        $stmt->bindValue(":email", $_POST["email"], \PDO::PARAM_STR);
+        $stmt->bindValue(":password", $password_hash, \PDO::PARAM_STR);
+        $stmt->bindValue(":api_key", $api_key, \PDO::PARAM_STR);
+        $stmt->bindValue(":created_at", $date, \PDO::PARAM_STR);
+        
+        // Set the session
+        $user = [
+            'username' => $_POST["username"],
+            'email' => $_POST["email"],
+            'api_key' => $api_key,
+            'registered' => $date
+        ];
+        
+        $this->initUserSession($user); // handle session
+
+        $result = $stmt->execute();
+
+        return $result;       
+    }
+
+}
