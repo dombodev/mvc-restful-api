@@ -57,7 +57,6 @@ class Login
 
         $registered = $this->checkRegisteredEmail();
 
-        // var_dump($registered); exit();
         if (!is_null($registered)) {
             if (password_verify($password, $registered[0]['password'])) { // ? indexed
                 // echo 'Password verified';
@@ -70,7 +69,6 @@ class Login
         }else{
             // no user
             return null;
-            // header('Location: register.php?unknown=true');
         }
     }
 
@@ -89,7 +87,6 @@ class Login
         $stmt = $this->databaseConnection->prepare($sql);
         $stmt->execute();
         
-        // $result = (int) $stmt->rowCount();
         $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         return empty($result) ? null : $result;

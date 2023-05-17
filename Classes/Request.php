@@ -49,8 +49,7 @@ class Request
             // "User-Agent: dummy-user",
             "Accept: application/json",
             "X-API-KEY: ".$parameters['api_key'],
-            "X-USER-EMAIL: ".$parameters['email'],
-            "BLA-BLA: DUMMMY"
+            "X-USER-EMAIL: ".$parameters['email']
             // "Authorization: Bearer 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",
         );
 
@@ -77,7 +76,7 @@ class Request
             CURLOPT_HTTPHEADER => $headers,
             // CURLOPT_HEADER => true // add header to the reponse body ; FAIL if setted up,  the response => null
             CURLOPT_HEADERFUNCTION => $headerCallback,
-            CURLOPT_USERAGENT => 'doychin', // user agent,
+            CURLOPT_USERAGENT => 'user-demo', // user agent,
             CURLOPT_CUSTOMREQUEST => $parameters['method'], // set custom request method
             CURLOPT_POSTFIELDS  => $payload
         ]);

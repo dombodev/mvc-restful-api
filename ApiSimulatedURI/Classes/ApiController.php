@@ -254,7 +254,7 @@ class ApiController
         http_response_code(201);
         return json_encode([
             'status_code' => http_response_code(),
-            'request' => 'GET',
+            'request' => 'PUT',
             'resource' => $resource,
             'updated' => $data['id'],
             'records' => $data['updated']

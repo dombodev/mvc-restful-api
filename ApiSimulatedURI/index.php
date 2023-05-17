@@ -31,7 +31,7 @@ $requestData['method'] = $_SERVER['REQUEST_METHOD'];
 $requestURI = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 $pathParts = explode('/', $requestURI);
-$requestData['id'] = end($pathParts) == '' ? null : end($pathParts);
+$requestData['id'] = end($pathParts) == '' ? null : (int) end($pathParts);
 $requestData['resource'] = prev($pathParts);
 
 // Return the response

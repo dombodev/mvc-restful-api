@@ -25,7 +25,9 @@ class Movie
      */
     public function getAll(): ?array
     {
-        $sql = "SELECT * FROM movies";
+        $sql = "SELECT id, name, country, info, year, created_at, updated_at
+                FROM movies
+                ";
 
         // $result = $this->database->sqlQuery($sql); // refactor to move logic into the db?
         $stmt = $this->database->query($sql, \PDO::FETCH_ASSOC);
@@ -40,7 +42,10 @@ class Movie
      */
     public function getByID(int $id): ?array
     {
-        $sql = "SELECT * FROM movies WHERE id=:id";
+        $sql = "SELECT id, name, country, info, year, created_at, updated_at 
+                FROM movies 
+                WHERE id=:id
+                ";
         
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
@@ -81,18 +86,21 @@ class Movie
 
     /**
      * Update row with mocker data
-     * @param string $id
+     * @param int $id
      * @return array|null
      */
     public function update($id): ?array
     {
-        $sql = "SELECT * FROM movies WHERE id = :id";
+        $sql = "SELECT id, name, country, info, year, created_at, updated_at 
+                FROM movies 
+                WHERE id = :id";
         
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
         $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
+        // var_dump($resourceId);
         if(!empty($resourceId)){
             $updatedObj = $this->mockerUpdate();            
             
@@ -132,7 +140,9 @@ class Movie
      */
     public function delete($id): ?array
     {
-        $sql = "SELECT * FROM movies WHERE id = :id";
+        $sql = "SELECT id, name, country, info, year, created_at, updated_at
+                FROM movies 
+                WHERE id = :id";
                 
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
@@ -164,10 +174,11 @@ class Movie
      */
     private function getLastRow(): ?array
     {
-        $sql = "SELECT * FROM movies
-                 ORDER BY id DESC
-                 LIMIT 1
-                 ";
+        $sql = "SELECT id, name, country, info, year, created_at, updated_at
+                FROM movies
+                ORDER BY id DESC
+                LIMIT 1";
+                
         $stmt = $this->database->prepare($sql);
 
         $stmt->execute();

@@ -26,7 +26,8 @@ class User
      */
     public function getAll(): ?array
     {
-        $sql = "SELECT * FROM users";
+        $sql = "SELECT id, first_name, last_name, email, gender, ip_address, created_at
+                FROM users";
 
         // $result = $this->database->sqlQuery($sql); // refactor to move logic into the db?
         $stmt = $this->database->query($sql, \PDO::FETCH_ASSOC);
@@ -37,12 +38,14 @@ class User
     
     /**
      * Get user by ID
-     * @param string $id
+     * @param int $id
      * @return array
      */
-    public function getByID(string $id): ?array
+    public function getByID(int $id): ?array
     {
-        $sql = "SELECT * FROM users WHERE id=:id";
+        $sql = "SELECT first_name, last_name, email, gender, ip_address, created_at
+                FROM users
+                WHERE id=:id";
         
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
@@ -89,12 +92,14 @@ class User
 
     /**
      * Update row with mocker data
-     * @param string $id
+     * @param int $id
      * @return array|null
      */
     public function update($id): ?array
     {
-        $sql = "SELECT * FROM users WHERE id = :id";
+        $sql = "SELECT first_name, last_name, email, gender, ip_address, created_at
+                FROM users 
+                WHERE id = :id";
         
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
@@ -141,14 +146,16 @@ class User
      */
     public function delete($id): ?array
     {
-        $sql = "SELECT * FROM users WHERE id = :id";
+        $sql = "SELECT id, first_name, last_name, email, gender, ip_address, created_at 
+                FROM users 
+                WHERE id = :id";
                 
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
         $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);        
-        if(!empty($resourceId)){
+        if (!empty($resourceId)) {
             $sql = "DELETE FROM users 
                     WHERE id= :id
                     ";
@@ -174,10 +181,11 @@ class User
      */
     private function getLastRow(): ?array
     {
-        $sql = "SELECT * FROM users
-                 ORDER BY id DESC
-                 LIMIT 1
-                 ";
+        $sql = "SELECT id, first_name, last_name, email, gender, ip_address, created_at
+                FROM users
+                ORDER BY id DESC
+                LIMIT 1";
+                
         $stmt = $this->database->prepare($sql);
 
         $stmt->execute();
