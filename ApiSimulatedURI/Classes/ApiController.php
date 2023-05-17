@@ -13,7 +13,7 @@ use ApiSimulatedURI\Models\Movie;
 
 class ApiController
 {
-    private Database $model;    
+    private Database $database;    
     private Environment $environment;
     private User $user;
     private Movie $movie;
@@ -24,10 +24,10 @@ class ApiController
         $this->environment = new Environment();
         $env = $this->environment->getEnvAsArray();
 
-        $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
+        $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
 
-        $this->user = new User($this->model);
-        $this->movie = new Movie($this->model);
+        $this->user = new User($this->database);
+        $this->movie = new Movie($this->database);
 
         $this->authentication = $authentication;
     }
@@ -51,13 +51,13 @@ class ApiController
     {
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
-        // var_dump($authenticated);exit();
-        // return json_encode(['records' => $authenticated]); // delete
-        if (is_null($authenticated)) {
-            return $this->failedAuthentication('The response is not authenticated');
+
+        // Allow ajax request to make GET request for the data unauthenticated !
+        if (is_null($authenticated) && $ajax === false) {
+            return $this->failedAuthentication('The request is not authenticated');
             exit();
         }
-        if ($authenticated === false) {
+        if ($authenticated === false && $ajax === false) {
             return $this->failedAuthentication('The credentials are not valid');
             exit();
         }
