@@ -2,7 +2,6 @@
 // Required | Included
 require __DIR__.'/../config/autoloader.php';
 
-Autoloader::autoloadClasses(); // autoloader
 session_start(); // session
 
 // Uses Class|Namespace 

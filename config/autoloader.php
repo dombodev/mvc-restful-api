@@ -17,3 +17,7 @@ class Autoloader
         });
     }
 }
+
+// Self trigger the spl_autoload_register
+Autoloader::autoloadClasses();
+

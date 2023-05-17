@@ -10,7 +10,7 @@ use Classes\Environment;
 use Classes\Login;
 class Authentication
 {
-    private Database $model;    
+    private Database $database;    
     private Environment $environment;
     private Login $login;
 
@@ -19,7 +19,7 @@ class Authentication
         $this->environment = new Environment();
         $env = $this->environment->getEnvAsArray();
 
-        $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
+        $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
 
         $this->login = new Login();
     }

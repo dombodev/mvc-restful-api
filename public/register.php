@@ -2,7 +2,6 @@
 // Required | Included
 require_once __DIR__.'/../config/autoloader.php';
 
-Autoloader::autoloadClasses(); // autoloader
 session_start(); // session
 
 // Uses Class|Namespace 
@@ -31,9 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit();
     }
     
-    // If registered true ...
-    // header("Location: register.php?action=email_not_available"); // ? non secure, check for the user's session cookie
-    // exit();
+    // Registered & validated 
 }
 
 ?>

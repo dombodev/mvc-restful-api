@@ -14,7 +14,7 @@ class AppController
     public function __construct()
     {   
         $this->view = new View();
-        $this->request = new Request;
+        $this->request = new Request();
 
         Validator::setCSRFToken();
     }
