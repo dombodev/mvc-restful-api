@@ -11,12 +11,14 @@ class Request
              'rest_form_resource_id' => $resourceID,
              'api_key' => $apiKey,
              'email' => $email,
+             'bearer_token' => $bearerToken
              ) = $requestData;
         $parameters = array('method' => $method,
             'resource' => $resource,
             'id' => $resourceID,
             'api_key' => $apiKey,
-            'email' => $email
+            'email' => $email,
+            'bearerToken' => $bearerToken
         );
 
         // Make the request to the api and return the response
@@ -45,12 +47,13 @@ class Request
         
         // optional cURL header to send with our request
         $headers = array(
-            // "Authorization: Client-ID bqOW0iZCklYbfAEm-hB1w7IYuXwV2jGgbxAXVJlurn8", // unsplash
-            // "User-Agent: dummy-user",
             "Accept: application/json",
-            "X-API-KEY: ".$parameters['api_key'],
-            "X-USER-EMAIL: ".$parameters['email']
-            // "Authorization: Bearer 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",
+            // #1 Http X Key 
+            // "X-API-KEY: ".$parameters['api_key'],
+            // "X-USER-EMAIL: ".$parameters['email'],
+
+            // #2 Http Authorization Header Bearer token
+            "Authorization: Bearer ". $parameters['bearerToken'],
         );
 
         // body which may be attached to the curl setopt command
@@ -58,7 +61,7 @@ class Request
         //     'name' => 'New Test Api Repo Creation',
         //     'description' => 'Dummy Description',
         // ]);
-        $payload = json_encode($parameters); //INFO: later stage we can include the user custom data for patch requests
+        // $payload = json_encode($parameters); //INFO: later stage we can include the user custom data for patch requests
 
         // callback function triggered with curl_setopt_array => CURLOPT_HEADERFUNCTION with passed headerResponse received....
         // $responseHeaders[] - will receive full response headers
@@ -78,7 +81,7 @@ class Request
             CURLOPT_HEADERFUNCTION => $headerCallback,
             CURLOPT_USERAGENT => 'user-demo', // user agent,
             CURLOPT_CUSTOMREQUEST => $parameters['method'], // set custom request method
-            CURLOPT_POSTFIELDS  => $payload
+            // CURLOPT_POSTFIELDS  => $payload
         ]);
 
         $result = curl_exec($curlHandle);

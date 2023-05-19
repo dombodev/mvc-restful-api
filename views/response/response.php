@@ -1,4 +1,4 @@
-<?php // var_dump($data); ?>
+<?php //var_dump($data); ?>
 <div class="container">
 <div class="card">
     <div class="face face1">

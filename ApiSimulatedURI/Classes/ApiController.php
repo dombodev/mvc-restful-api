@@ -38,7 +38,8 @@ class ApiController
      */
     protected function apiCredentialsAuth()
     {
-        return $this->authentication->authHttpRequest();
+        // return $this->authentication->authHttpRequest(); // #1 using http-x-headers
+        return $this->authentication->authBearerHttpAuthorization(); // #2  using bearer authentication headers
     }
 
     /**
@@ -51,6 +52,7 @@ class ApiController
     {
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
+        
 
         // Allow ajax request to make GET request for the data unauthenticated !
         if (is_null($authenticated) && $ajax === false) {
@@ -75,6 +77,8 @@ class ApiController
         ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API         
         switch ($requestData['method']) {
             case 'GET':
+                 // return  file_get_contents('php://input'); exit;  
+                //  return json_encode($_SERVER);  
                 if (is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users': 
@@ -126,7 +130,7 @@ class ApiController
                 } 
                 return $this->failedPostResponse($requestData['resource'], 'Invalid POST request');
                 break;
-            case 'PUT':  
+            case 'PUT': 
                 if (!is_null($requestData['id'])) {
                     switch ($requestData['resource']) {                            
                         case 'users':

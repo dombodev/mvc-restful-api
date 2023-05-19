@@ -58,9 +58,12 @@ class Login
         $registered = $this->checkRegisteredEmail();
 
         if (!is_null($registered)) {
-            if (password_verify($password, $registered[0]['password'])) { // ? indexed
+            if (password_verify($password, $registered[0]['password'])) { // indexed
                 // echo 'Password verified';
-                $this->initUserSession($registered[0]); // session handle
+                //Add Bearer token generated from user data payload body and set to the user session
+                $registeredUserWithBearer = $this->createBearerToken($registered[0]);
+                
+                $this->initUserSession($registeredUserWithBearer); // session handle
                 return true;
             }else{
                 // echo 'Password not verified';
@@ -119,14 +122,37 @@ class Login
             'username' => $_POST["username"],
             'email' => $_POST["email"],
             'api_key' => $api_key,
-            'registered' => $date
+            'created_at' => $date
         ];
+
+        // Add Bearer token generated from user data payload body and set to the user session
+        $registeredUserWithBearer = $this->createBearerToken($user);
         
-        $this->initUserSession($user); // handle session
+        $this->initUserSession($registeredUserWithBearer); // handle session
 
         $result = $stmt->execute();
 
         return $result;       
+    }
+
+    /**
+     * Create a new Bearer token for the current user
+     * @param array $registeredUser
+     * @return array
+     */
+    private function createBearerToken($registeredUser): array
+    {
+        $tokenPayload = [
+            'id' => $registeredUser['id'],
+            'email' => $registeredUser['email'],
+            'api_key' => $registeredUser['api_key']
+        ];
+
+        // Creating the token  based on the token payload parameters
+        $bearer_token = base64_encode(json_encode($tokenPayload));
+        $registeredUser['bearer_token'] = $bearer_token;
+
+        return $registeredUser;
     }
 
 }

@@ -14,13 +14,15 @@ trait SessionHandlerTrait
      * @return void
      */
     public function initUserSession($user): void
-    {
+    {   
+        // var_dump($user); exit();
         $this->startSession();
         $_SESSION['user'] = [
             'username' => $user['username'],
             'email' => $user['email'],
-            'registered' => $user['registered'],
-            'api_key' => $user['api_key']
+            'registered' => $user['created_at'],
+            'api_key' => $user['api_key'],
+            'bearer_token' => $user['bearer_token']
         ];
         // setcookie('user', json_encode($_SESSION['user']));
     }

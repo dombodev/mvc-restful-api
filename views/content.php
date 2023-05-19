@@ -43,6 +43,7 @@
             <!-- Hidden inputs for validating the request on the server -->
             <input type="hidden" class="form-control resource my-2" id="api_key" name="api_key" value="<?php echo $_SESSION['user']['api_key']; ?>"/>
             <input type="hidden" class="form-control resource my-2" id="email" name="email" value="<?php echo $_SESSION['user']['email']; ?>"/>
+            <input type="hidden" class="form-control resource my-2" id="bearer_token" name="bearer_token" value="<?php echo $_SESSION['user']['bearer_token']; ?>"/>
             
             <button type="submit" name="submit" value="submit" class="btn btn-primary btn-customized mt-4">
               Make Request

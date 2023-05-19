@@ -45,5 +45,38 @@ class Authentication
         return true;
     }
 
+    /**
+     * Compare the Http Authorization header with the data from the database
+     * @return bool|null
+     */
+    public function authBearerHttpAuthorization()
+    {
+        // Retrieve the Authorization header value
+        $authorizationHeader = $_SERVER['HTTP_AUTHORIZATION'];
+
+        // Check if the Authorization header exists and starts with "Bearer"
+        if ($authorizationHeader && strpos($authorizationHeader, 'Bearer ') === 0) {
+            // Extract the token from the header
+            $token = substr($authorizationHeader, 7);
+
+            $requestAuthData = json_decode(base64_decode($token), true); // decode the user data
+
+            // Check db credentials
+            list('api_key' => $apiToken, 'email' => $email) = $requestAuthData;
+            $record = $this->login->apiTokenCompare($apiToken, $email);
+            
+            // Not authenticated
+            if ($record == 0) {
+                return false;
+            }
+
+            // Authenticated
+            return true;
+        } else {
+            // Authorization header is missing or malformed
+            return null;
+        }
+    }
+
 }
 
