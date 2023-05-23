@@ -39,7 +39,8 @@ class ApiController
     protected function apiCredentialsAuth()
     {
         // return $this->authentication->authHttpRequest(); // #1 using http-x-headers
-        return $this->authentication->authBearerHttpAuthorization(); // #2  using bearer authentication headers
+        // return $this->authentication->authBearerHttpAuthorization(); // #2  using bearer authentication headers
+        return $this->authentication->authJWToken(); // #3  using bearer authentication headers jwt token
     }
 
     /**
@@ -53,7 +54,7 @@ class ApiController
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
         
-
+        
         // Allow ajax request to make GET request for the data unauthenticated !
         if (is_null($authenticated) && $ajax === false) {
             return $this->failedAuthentication('The request is not authenticated');
@@ -63,7 +64,14 @@ class ApiController
             return $this->failedAuthentication('The credentials are not valid');
             exit();
         }
-
+        if ($authenticated === -1 && $ajax === false) {
+            return $this->failedAuthentication('The token has expired, please logout/login again');
+            exit();
+        }
+        
+    return json_encode([
+        'records' => $authenticated
+    ]);
 
         // Dynamic home page table data loading via ajax
         if($ajax){
@@ -77,7 +85,7 @@ class ApiController
         ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API         
         switch ($requestData['method']) {
             case 'GET':
-                 // return  file_get_contents('php://input'); exit;  
+                //  return  file_get_contents('php://input'); exit;  
                 //  return json_encode($_SERVER);  
                 if (is_null($requestData['id'])) {
                     switch ($requestData['resource']) {

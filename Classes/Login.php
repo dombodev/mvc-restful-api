@@ -3,6 +3,7 @@ namespace Classes;
 
 // Uses Class|Namespace 
 use ApiSimulatedURI\Classes\Database;
+use ApiSimulatedURI\Classes\JWTCodec;
 use Classes\Environment;
 use Classes\Traits\SessionHandlerTrait;
 class Login
@@ -17,6 +18,7 @@ class Login
     private $database;
     private $environment;
     private $databaseConnection;
+    private $jwtCodec;
     public function __construct()
     {
         $environment = new Environment();
@@ -24,6 +26,8 @@ class Login
 
         $database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
         $this->databaseConnection = $database->getConnection();
+
+        $this->jwtCodec = new JWTCodec($env['SECRET_KEY']);
     }
 
     /**
@@ -60,10 +64,16 @@ class Login
         if (!is_null($registered)) {
             if (password_verify($password, $registered[0]['password'])) { // indexed
                 // echo 'Password verified';
-                //Add Bearer token generated from user data payload body and set to the user session
-                $registeredUserWithBearer = $this->createBearerToken($registered[0]);
-                
-                $this->initUserSession($registeredUserWithBearer); // session handle
+                // Add Bearer token generated from user data payload body and set to the user session
+                // $registeredUserWithBearer = $this->createBearerToken($registered[0]); // #1 token
+
+                $registeredUserWithJWT = $this->createJWToken($registered[0]); // #2 jwt token
+                if ($registeredUserWithJWT === false) {
+                    // n/a to update login information about the token
+                    return 'token_issue';
+                    exit();
+                }
+                $this->initUserSession($registeredUserWithJWT); // session handle
                 return true;
             }else{
                 // echo 'Password not verified';
@@ -81,17 +91,18 @@ class Login
      */
     public function checkRegisteredEmail(): ?array
     {
-        $email = htmlspecialchars($_POST['email']);
+        $email = htmlspecialchars($_POST['email'], ENT_QUOTES);
         $sql = "SELECT * FROM login
-                WHERE email LIKE '%".$email."%' 
+                WHERE email=:email 
                 LIMIT 1
                 ";
         
         $stmt = $this->databaseConnection->prepare($sql);
+        $stmt->bindValue(':email', $email, \PDO::PARAM_STR);
         $stmt->execute();
         
         $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
+        
         return empty($result) ? null : $result;
     }
 
@@ -119,6 +130,7 @@ class Login
         
         // Set the session
         $user = [
+            'id' => $_POST['id'] ?? null,
             'username' => $_POST["username"],
             'email' => $_POST["email"],
             'api_key' => $api_key,
@@ -153,6 +165,73 @@ class Login
         $registeredUser['bearer_token'] = $bearer_token;
 
         return $registeredUser;
+    }
+
+     /**
+     * Create a new JWT token for the current user
+     * //@param array $registeredUser
+     * // @return array
+     */
+    private function createJWToken($registeredUser)
+    {
+        $JWTokenPayload = [
+            'sub' => $registeredUser['id'],
+            'email' => $registeredUser['email'],
+            'api_key' => $registeredUser['api_key'],
+            'exp' => time() + 60
+        ];
+
+        // Token
+        $JWToken = $this->jwtCodec->encode($JWTokenPayload);
+
+        $JWTokenRefreshPayload = [
+            'sub' => $registeredUser['id'],
+            'exp' => time() + 43200 // 5 days
+        ];
+
+        $registeredUser['jwt_token'] = $JWToken;
+        $registeredUser['jwt_token_expire'] = $JWTokenPayload['exp'];
+
+        return $registeredUser;
+
+        //TODO:  Refresh token
+        $JWTokenRefresh = $this->jwtCodec->encode($JWTokenRefreshPayload);
+
+        //Store the refresh token only in the  database
+        $updateJWT = $this->updateJWT($registeredUser['id'], $JWTokenRefresh);
+
+        // We got updated the user token
+        if ($updateJWT === 1) {
+            $registeredUser['jwt_token'] = $JWToken;
+            $registeredUser['jwt_token_expire'] = $JWTokenPayload['exp'] - time();
+            // $registeredUser['JWTokenRefresh'] = $JWTokenRefresh;
+            return $registeredUser;
+
+            // return json_encode([
+            //     'JWToken' => $JWToken,
+            //     'JWTokenRefresh' => $JWTokenRefresh
+            // ]);
+        }
+
+        return false;
+    }
+
+    /**
+     * Update record based on the id
+     */
+    private function updateJWT($id, $JWTokenRefresh)
+    {
+        $sql = "UPDATE login
+                SET jwt_token_refresh=:jwt_token_refresh
+                WHERE id=:id
+                ";
+        $stmt = $this->databaseConnection->prepare($sql);
+        $stmt->bindValue(':jwt_token_refresh', $JWTokenRefresh, \PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, \PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->rowCount();
     }
 
 }

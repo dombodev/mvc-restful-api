@@ -22,7 +22,10 @@ trait SessionHandlerTrait
             'email' => $user['email'],
             'registered' => $user['created_at'],
             'api_key' => $user['api_key'],
-            'bearer_token' => $user['bearer_token']
+            // 'bearer_token' => $user['bearer_token'],
+            // 'jwt_token_refresh' => $user['JWTokenRefresh'],
+            'jwt_token' => $user['jwt_token'],
+            'jwt_token_expire' => $user['jwt_token_expire']
         ];
         // setcookie('user', json_encode($_SESSION['user']));
     }

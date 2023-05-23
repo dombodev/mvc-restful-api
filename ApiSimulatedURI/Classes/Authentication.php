@@ -6,6 +6,7 @@ namespace ApiSimulatedURI\Classes;
 
 // Uses Class|Namespace 
 use ApiSimulatedURI\Classes\Database;
+use ApiSimulatedURI\Classes\JWTCodec;
 use Classes\Environment;
 use Classes\Login;
 class Authentication
@@ -13,6 +14,7 @@ class Authentication
     private Database $database;    
     private Environment $environment;
     private Login $login;
+    private JWTCodec $jwtCodec;
 
     public function __construct()
     {
@@ -22,6 +24,8 @@ class Authentication
         $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
 
         $this->login = new Login();
+
+        $this->jwtCodec = new JWTCodec($env['SECRET_KEY']);
     }
 
     /**
@@ -72,6 +76,35 @@ class Authentication
 
             // Authenticated
             return true;
+        } else {
+            // Authorization header is missing or malformed
+            return null;
+        }
+    }
+
+     /**
+     * Compare the Http Authorization via the jwt token decoder
+     * @return
+     */
+    public function authJWToken()
+    {
+        // Retrieve the Authorization header value
+        $authorizationHeader = $_SERVER['HTTP_AUTHORIZATION'];
+
+        // Check if the Authorization header exists and starts with "Bearer"
+        if ($authorizationHeader && strpos($authorizationHeader, 'Bearer ') === 0) {
+            // Extract the token from the header
+            $token = substr($authorizationHeader, 7);
+
+            $decodedJWToken = $this->jwtCodec->decode($token);
+            if ($decodedJWToken === 'Signature mismatch') {
+                return false;
+            }
+            if ($decodedJWToken === 'Signature expired') {
+                return (int) -1;
+            }
+            
+            return $decodedJWToken; // the decoded payload
         } else {
             // Authorization header is missing or malformed
             return null;

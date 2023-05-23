@@ -11,14 +11,16 @@ class Request
              'rest_form_resource_id' => $resourceID,
              'api_key' => $apiKey,
              'email' => $email,
-             'bearer_token' => $bearerToken
+            //  'bearer_token' => $bearerToken
+            'jwt_token' => $jwtToken
              ) = $requestData;
         $parameters = array('method' => $method,
             'resource' => $resource,
             'id' => $resourceID,
             'api_key' => $apiKey,
             'email' => $email,
-            'bearerToken' => $bearerToken
+            // 'bearerToken' => $bearerToken
+            'jwtToken' => $jwtToken
         );
 
         // Make the request to the api and return the response
@@ -53,7 +55,7 @@ class Request
             // "X-USER-EMAIL: ".$parameters['email'],
 
             // #2 Http Authorization Header Bearer token
-            "Authorization: Bearer ". $parameters['bearerToken'],
+            "Authorization: Bearer ". $parameters['jwtToken'],
         );
 
         // body which may be attached to the curl setopt command
