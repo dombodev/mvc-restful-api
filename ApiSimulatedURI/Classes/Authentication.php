@@ -97,6 +97,7 @@ class Authentication
             $token = substr($authorizationHeader, 7);
 
             $decodedJWToken = $this->jwtCodec->decode($token);
+            // var_dump($decodedJWToken);
             if ($decodedJWToken === 'Signature mismatch') {
                 return false;
             }

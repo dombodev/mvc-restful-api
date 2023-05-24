@@ -52,8 +52,10 @@
     backdrop-filter: blur(15px);
   }
   
+  /* Home button */
   .card-footer {
-    font-size: 0.65em;
+    font-size: 1.05em;
     color: #446;
   }
+
   

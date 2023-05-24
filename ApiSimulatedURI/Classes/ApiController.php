@@ -53,7 +53,9 @@ class ApiController
     {
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
-        
+    // return json_encode([
+    // 'records'   => $authenticated
+    // ]);
         
         // Allow ajax request to make GET request for the data unauthenticated !
         if (is_null($authenticated) && $ajax === false) {
@@ -68,10 +70,6 @@ class ApiController
             return $this->failedAuthentication('The token has expired, please logout/login again');
             exit();
         }
-        
-    return json_encode([
-        'records' => $authenticated
-    ]);
 
         // Dynamic home page table data loading via ajax
         if($ajax){
