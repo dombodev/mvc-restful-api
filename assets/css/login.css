@@ -53,9 +53,34 @@
   }
   
   /* Home button */
-  .card-footer {
-    font-size: 1.05em;
-    color: #446;
+  .card-footer-custom {
+    font-size: 1.55em;
+    color: rgb(71, 136, 122);
+    margin: auto;
+  }
+  .card-footer-custom > a{
+    color: rgba(250, 48, 48, 0.685);
+    font-weight: 700;
   }
 
+  #jwt_token {
+    max-width: 500px;
+    word-wrap: break-word;
+    font-size: 0.90em;
+    /* white-space: nowrap; */
+    /* overflow: hidden; */
+    /* text-overflow: ellipsis; */
+  }
+
+  #counter {
+    font-style: italic;
+  }
+
+  /* Tooltip for the jwt token field*/
+  .modal-content {
+    max-width: 100px;
+    padding: 0.2em 0.5em;
+    margin: auto;
+    text-align: center;
+  }
   
