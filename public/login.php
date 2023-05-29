@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $userStatus = $login->checkUser();
     if ($userStatus === false) { // check user credentials, and init session 
-        header('Location: register.php?wrong_credentials');
+        header('Location: register.php?wrong_notvalid_credentials');
         exit();
     }
 
@@ -30,6 +30,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         header('Location: register.php?token_issue');
         exit();
     }
+
+    if ($userStatus === null) {
+        header('Location: register.php?email_issue');
+        exit();
+    }
+    
 }
 ?>
 

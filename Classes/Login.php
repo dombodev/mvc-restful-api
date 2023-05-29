@@ -56,10 +56,10 @@ class Login
      */
     public function checkUser()
     {
-        // $email = $_POST['email']; // secure the post params!
         $password = htmlspecialchars($_POST['password'], ENT_QUOTES);
+        $email = htmlspecialchars($_POST['email'], ENT_QUOTES);
 
-        $registered = $this->checkRegisteredEmail();
+        $registered = $this->checkEmail($email);
 
         if (!is_null($registered)) {
             if (password_verify($password, $registered[0]['password'])) { // indexed
@@ -87,11 +87,16 @@ class Login
 
     /**
      * Check if email is registered
-     * @return array|null
+     * @return array|null|false
      */
-    public function checkRegisteredEmail(): ?array
+    public function checkEmail(string $email)
     {
-        $email = htmlspecialchars($_POST['email'], ENT_QUOTES);
+        $email = filter_var($email, FILTER_VALIDATE_EMAIL);
+        // Not valid email address
+        if ($email === false) {
+            return false;
+        }
+
         $sql = "SELECT * FROM login
                 WHERE email=:email 
                 LIMIT 1
@@ -177,8 +182,7 @@ class Login
         $JWTokenPayload = [
             'sub' => $registeredUser['id'],
             'email' => $registeredUser['email'],
-            'api_key' => $registeredUser['api_key'],
-            'exp' => time() + 60
+            'exp' => time() + 120
         ];
 
         // Token

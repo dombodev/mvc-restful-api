@@ -17,7 +17,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // Save the user to login table
         $userSaved = $login->save();
         if ($userSaved) {
-            header("Location: login.php");
+            // header("Location: login.php");
+            header("Location: logout.php");
             exit();
         }
         // echo "Saving to db failed"; 
@@ -26,7 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     if ($userStatus === false) {
-        header('Location: register.php?wrong_credentials');
+        header('Location: register.php?wrong_notvalid_credentials');
         exit();
     }
     
