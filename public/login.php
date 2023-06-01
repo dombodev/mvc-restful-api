@@ -21,22 +21,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $login = new Login();
 
     $userStatus = $login->checkUser();
+    // var_dump($userStatus); 
     if ($userStatus === false) { // check user credentials, and init session 
         header('Location: register.php?wrong_notvalid_credentials');
         exit();
     }
 
-    if ($userStatus === 'token_issue') { // check user credentials, and init session 
-        header('Location: register.php?token_issue');
+    if ($userStatus === null) {
+        header('Location: register.php?email_not_exist');
+        exit();
+    } 
+
+    if ($userStatus === -1) { // check user credentials, and init session 
+        header('Location: register.php?token_issue_or_expired_please_login_again');
         exit();
     }
 
-    if ($userStatus === null) {
-        header('Location: register.php?email_issue');
-        exit();
-    }
-    
 }
+
+var_dump($_SESSION); 
 ?>
 
 <!DOCTYPE html>

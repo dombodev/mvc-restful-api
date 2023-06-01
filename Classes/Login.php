@@ -59,22 +59,28 @@ class Login
         $password = htmlspecialchars($_POST['password'], ENT_QUOTES);
         $email = htmlspecialchars($_POST['email'], ENT_QUOTES);
 
+        // Verify email and get the user information
         $registered = $this->checkEmail($email);
+        $registered = $registered[0];
 
         if (!is_null($registered)) {
-            if (password_verify($password, $registered[0]['password'])) { // indexed
+            if (password_verify($password, $registered['password'])) {
                 // echo 'Password verified';
-                // Add Bearer token generated from user data payload body and set to the user session
-                // $registeredUserWithBearer = $this->createBearerToken($registered[0]); // #1 token
-
-                $registeredUserWithJWT = $this->createJWToken($registered[0]); // #2 jwt token
-                if ($registeredUserWithJWT === false) {
-                    // n/a to update login information about the token
-                    return 'token_issue';
-                    exit();
+                $userSession = $this->checkUserSession($registered);
+                // no session
+                if (!$userSession) {
+                    $this->initUserSession($registered); // session handle
                 }
-                $this->initUserSession($registeredUserWithJWT); // session handle
-                return true;
+
+                // Refresh token validation 
+                $userTokenValidation = $this->createJWToken($registered);
+
+                if ($userTokenValidation === false) {
+                    return (int) -1;
+                }
+                // var_dump($userTokenValidation);
+                return $userTokenValidation;
+                // return true;
             }else{
                 // echo 'Password not verified';
                 return false;
@@ -126,30 +132,40 @@ class Login
 
         $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
         $date = $date->format("Y-m-d H:i:s");
-
+        
         $stmt->bindValue(":username", $_POST["username"], \PDO::PARAM_STR);
         $stmt->bindValue(":email", $_POST["email"], \PDO::PARAM_STR);
         $stmt->bindValue(":password", $password_hash, \PDO::PARAM_STR);
         $stmt->bindValue(":api_key", $api_key, \PDO::PARAM_STR);
         $stmt->bindValue(":created_at", $date, \PDO::PARAM_STR);
         
-        // Set the session
-        $user = [
-            'id' => $_POST['id'] ?? null,
-            'username' => $_POST["username"],
-            'email' => $_POST["email"],
-            'api_key' => $api_key,
-            'created_at' => $date
-        ];
+        $stmt->execute(); // save the user
 
-        // Add Bearer token generated from user data payload body and set to the user session
-        $registeredUserWithBearer = $this->createBearerToken($user);
+        // Refresh token db update , and session update for the last db record
+        $lastRecord = $this->getLastRow(); // get the last record
+        $lastRecord = $lastRecord[0];
         
-        $this->initUserSession($registeredUserWithBearer); // handle session
+        $JWTokenRefreshPayload = [
+            'sub' => $lastRecord['id'],
+            'exp' => time() + 180 //? 3 mins for testing purposes
+        ];
+    
+        $JWTokenRefresh = $this->jwtCodec->encode($JWTokenRefreshPayload);
+        
+        // Store the refresh token only in the  database
+        $updateJWT = $this->updateJWT($lastRecord['id'], $JWTokenRefresh);
+        
+        if ($updateJWT) {
+            // $lastRecord['jwt_token_refresh'] = $JWTokenRefresh;
+            // $this->initUserSession($lastRecord); // init user session with the token added
 
-        $result = $stmt->execute();
+            // return $lastRecord;
+            return true;
+        }
 
-        return $result;       
+        // db save failed
+        // return $result;       
+        return false;       
     }
 
     /**
@@ -174,56 +190,56 @@ class Login
 
      /**
      * Create a new JWT token for the current user
-     * //@param array $registeredUser
-     * // @return array
+     * @param array $registeredUser
+     * @return bool
      */
-    private function createJWToken($registeredUser)
+    private function createJWToken(array $registeredUser): bool
     {
+        // * Refresh token check with testing purposes
+        // * Here according to the needs can be implemented what/where the app to proceed if the token is expired
+        // * Currently only return fail and update the refresh token with new encoded data, the user is logged out from the return
+        $registeredUserRefreshToken = $this->jwtCodec->decode($registeredUser['jwt_token_refresh']);
+        
+        // For simplicity, we combine the refresh token issues and return false. Can be improved if needed.
+        if ($registeredUserRefreshToken === 'Signature mismatch' ||
+             $registeredUserRefreshToken === 'Signature expired' ) {
+            // Update the user refresh token and then return false, so it only fails once
+            $JWTokenRefreshPayload = [
+                'sub' => $registeredUser['id'],
+                'exp' => time() + 180 // 5 days == 43200
+            ];
+
+            $JWTokenRefresh = $this->jwtCodec->encode($JWTokenRefreshPayload);
+            
+            // Update the user refresh token in database
+            $this->updateJWT($registeredUser['id'], $JWTokenRefresh);
+            
+            return false; // mismatched|wrong|expired token
+        }        
+
+        // Refresh token is valid & not expired
         $JWTokenPayload = [
             'sub' => $registeredUser['id'],
             'email' => $registeredUser['email'],
             'exp' => time() + 120
         ];
 
-        // Token
+        // JWT Token
         $JWToken = $this->jwtCodec->encode($JWTokenPayload);
+        
+        // Update user session with new JWT token
+        $this->setUserSession('jwt_token', $JWToken);
+        $this->setUserSession('jwt_token_expire', $JWTokenPayload['exp']);
 
-        $JWTokenRefreshPayload = [
-            'sub' => $registeredUser['id'],
-            'exp' => time() + 43200 // 5 days
-        ];
-
-        $registeredUser['jwt_token'] = $JWToken;
-        $registeredUser['jwt_token_expire'] = $JWTokenPayload['exp'];
-
-        return $registeredUser;
-
-        //TODO:  Refresh token
-        $JWTokenRefresh = $this->jwtCodec->encode($JWTokenRefreshPayload);
-
-        //Store the refresh token only in the  database
-        $updateJWT = $this->updateJWT($registeredUser['id'], $JWTokenRefresh);
-
-        // We got updated the user token
-        if ($updateJWT === 1) {
-            $registeredUser['jwt_token'] = $JWToken;
-            $registeredUser['jwt_token_expire'] = $JWTokenPayload['exp'] - time();
-            // $registeredUser['JWTokenRefresh'] = $JWTokenRefresh;
-            return $registeredUser;
-
-            // return json_encode([
-            //     'JWToken' => $JWToken,
-            //     'JWTokenRefresh' => $JWTokenRefresh
-            // ]);
-        }
-
-        return false;
+        return true;
     }
 
     /**
      * Update record based on the id
+     * @param string $id, @param string $JWTokenRefresh
+     * @return ?bool
      */
-    private function updateJWT($id, $JWTokenRefresh)
+    private function updateJWT(string $id, string $JWTokenRefresh): ?bool
     {
         $sql = "UPDATE login
                 SET jwt_token_refresh=:jwt_token_refresh
@@ -235,7 +251,24 @@ class Login
 
         $stmt->execute();
 
-        return $stmt->rowCount();
+        return true;
+    }
+
+    /**
+     * Get last record in the login table
+     * @return ?array
+     */
+    private function getLastRow(): ?array
+    {
+        $sql = "SELECT * FROM login
+            ORDER BY id DESC 
+            LIMIT 1
+        ";
+        $stmt = $this->databaseConnection->prepare($sql);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
 }
