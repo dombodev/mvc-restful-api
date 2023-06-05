@@ -10,10 +10,17 @@ $(document).ready(function () {
         var dateInMillisecs = Date.now();
         var currentTimeInSecs = Math.round(dateInMillisecs / 1000);
 
+        // Keep track of time pased
         var remainingTimeInSecs = session_jwt_token_expire - currentTimeInSecs;
-        remainingTimeInSecs = remainingTimeInSecs < 0 ? 'expired (needs to logout/login)' : remainingTimeInSecs+'s';
+        remainingTimeInSecs = remainingTimeInSecs < 0 ? 'expired (generate a new one)' : remainingTimeInSecs+'s';
         console.log(remainingTimeInSecs);
+
+        // Change the text for valid time
         $("#counter > strong").text(remainingTimeInSecs);
+
+        // Show the Refresh access token button and hide the Copy button
+        (session_jwt_token_expire - currentTimeInSecs) < 0 ? $("#refresh_token_button").css("display", "block") : $("#refresh_token_button").css("display", "none");
+        (session_jwt_token_expire - currentTimeInSecs) < 0 ? $("#jwt_token_copy").css("display", "none") : $("#jwt_token_copy").css("display", "block");
 
         setTimeout(function(){
             counter(session_jwt_token_expire)
@@ -41,6 +48,44 @@ $(document).ready(function () {
         } finally {
             textArea.remove();
         }
+    });
+
+    $('#refresh_token_button').on('click', function(e) {
+        var refreshToken = $('#refresh_token').val();
+        var id = user_id;
+        var email = user_email;
+        // console.log(refreshToken);
+        // TODO: handle the empty Resource <select>
+        $.ajax({
+            type: "POST",
+            url: "http://training.local/api2/public/refresh_token.php",
+            data: {
+                "refreshToken": refreshToken,
+                "id": id,
+                "email": email
+            },
+            dataType: "json",
+            success: function (response) {
+                if (response.result === 'Signature mismatch') {
+                    $('#jwt_token').text('There is an issue with the token.');
+                    return;
+                }
+                if (response.result === 'Signature expired') {
+                    $('#jwt_token').text('Refresh token has expired - Logout/Login again');
+                    return;
+                    // header to logout
+                    // window.location.href("http://training.local/api2/public/logout.php/");
+                }
+
+                // All good with token, place the access token in the DOM 
+                $('#jwt_token').text(response.result);
+                $("#counter > strong").text(response.exp);
+                console.log(response);
+            },
+            error: function(response){
+                console.log(response);
+            }
+        });
     });
 
 });

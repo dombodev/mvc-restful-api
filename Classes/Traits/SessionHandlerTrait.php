@@ -27,16 +27,27 @@ trait SessionHandlerTrait
             'username' => $user['username'],
             'email' => $user['email'],
             'registered' => $user['created_at'],
-            // 'jwt_token_refresh' => $user['jwt_token_refresh']            
+            'jwt_token' => $user['jwt_token'],
+            'jwt_token_expire' => $user['jwt_token_expire'],
+            'jwt_token_refresh' => $user['jwt_token_refresh'], // no needed, in the session to be kept in
 
-            // 'jwt_token' => $user['jwt_token'],
-            // 'jwt_token_expire' => $user['jwt_token_expire'],
 
             // 'api_key' => $user['api_key'],
             // 'bearer_token' => $user['bearer_token'],
         ];
         // setcookie('user', json_encode($_SESSION['user']));
     }
+
+    /**
+     * Get the session | cookie for the registered user
+     * @return array
+     * ? add id part of the session array
+     */
+    public function getUserSession($user): array
+    {   
+        return $_SESSION['user'];
+    }
+
 
     /**
      * Remove session based on key
@@ -53,19 +64,21 @@ trait SessionHandlerTrait
 
     /**
      * Check if user session is active
-     * @return bool
+     * @return ??
      */
-    public function checkUserSession($user): bool
+    public function checkUserSession($user)
     {
         // var_dump($user, $_SESSION); exit;
         // $this->startSession();
 
-        if ( !isset($_SESSION['user']) ) {
+        if ( !isset($_SESSION['user']) && 
+            $_SESSION['user']['id'] != $user['id']
+        ) {
             return false;
         }
 
-        // return $_SESSION['user'];
-        return true;
+        return $_SESSION['user'];
+        // return true;
     }
 
     /**
