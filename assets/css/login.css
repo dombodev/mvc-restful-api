@@ -34,14 +34,11 @@
   }
   
   .card {
-    max-width: 300px;
-    min-height: 200px;
+    max-width: 500px;
+    min-height: 240px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-  
-    max-width: 500px;
-    height: 300px;
     padding: 35px;
   
     border: 1px solid rgba(255, 255, 255, .25);

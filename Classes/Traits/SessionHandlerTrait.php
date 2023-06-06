@@ -8,47 +8,23 @@ session_start();
  */
 trait SessionHandlerTrait
 {
-    public function startSession()
-    {
-        if (session_status() !== 2) {
-            session_start();
-        }
-    }
     /**
      * Initializes the session | cookie for the registered user
      * @return void
      */
     public function initUserSession($user): void
     {   
-        // $this->startSession();
-
         $_SESSION['user'] = [
             'id' => $user['id'],
-            'username' => $user['username'],
             'email' => $user['email'],
             'registered' => $user['created_at'],
             'jwt_token' => $user['jwt_token'],
             'jwt_token_expire' => $user['jwt_token_expire'],
-            'jwt_token_refresh' => $user['jwt_token_refresh'], // no needed, in the session to be kept in
-
-
-            // 'api_key' => $user['api_key'],
-            // 'bearer_token' => $user['bearer_token'],
+            'jwt_token_refresh' => $user['jwt_token_refresh']
         ];
         // setcookie('user', json_encode($_SESSION['user']));
     }
-
-    /**
-     * Get the session | cookie for the registered user
-     * @return array
-     * ? add id part of the session array
-     */
-    public function getUserSession($user): array
-    {   
-        return $_SESSION['user'];
-    }
-
-
+    
     /**
      * Remove session based on key
      * @return void
@@ -64,13 +40,10 @@ trait SessionHandlerTrait
 
     /**
      * Check if user session is active
-     * @return ??
+     * @return array|bool
      */
-    public function checkUserSession($user)
+    public function checkUserSession($user): array|bool
     {
-        // var_dump($user, $_SESSION); exit;
-        // $this->startSession();
-
         if ( !isset($_SESSION['user']) && 
             $_SESSION['user']['id'] != $user['id']
         ) {
@@ -78,20 +51,14 @@ trait SessionHandlerTrait
         }
 
         return $_SESSION['user'];
-        // return true;
     }
 
     /**
      * Set user session key
+     * @param string $key for [user] sessio, @param string $value
      */
-    public function setUserSession($key, $value)
+    public function setUserSession(string $key, string $value): void
     {
-        // $this->startSession();
-        // return $_SESSION;
-        // TODO fix the indexing
         $_SESSION['user'][$key] = $value;
-        // if (isset($_SESSION[$key])) {
-        //     unset($_SESSION[$key]);
-        // }    
     }
 }

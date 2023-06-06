@@ -11,14 +11,13 @@ use Classes\Login;
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $login = new Login();
     
-    $userStatus = $login->checkUser(); // check if user registered @return ? true, false, null
+    $userStatus = $login->checkUser();
 
     if ($userStatus === null) {
         // Save the user to login table
         $userSaved = $login->save();
         if ($userSaved) {
-            // header("Location: login.php");
-            header("Location: logout.php");
+            header("Location: logout.php"); // require to login to initialize the session and populate with the user data
             exit();
         }
         // echo "Saving to db failed"; 
@@ -39,8 +38,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <!DOCTYPE html>
 <html>
 <head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="../assets/images/api.png">
 	<title>Login | Register</title>
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet">
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet"> -->
 	<link rel="stylesheet" type="text/css" href="../assets/css/register.css">
 </head>
 <body>

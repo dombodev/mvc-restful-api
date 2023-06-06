@@ -1,56 +1,75 @@
 <?php
-use Classes\Login;
-use ApiSimulatedURI\Classes\JWTCodec;
-// Required | Included
 require (__DIR__.'/../config/autoloader.php');
 
-/**
- * Create new class for the Refresh token functionality, so the Autoloader detects that
- * Decouple the JWT codec from the other classes
- * Implement the functionality required to check, regenarate the new access token via the refresh token and logout if the refresh token is expired
- */
-$jwtCodec = new JWTCodec('c2VjcmV0X2FwcGxpY2F0aW9u');
-
-$JWTRefreshToken = $_POST['refreshToken'];
-$id = $_POST['id'];
-$email = $_POST['email'];
-
-// var_dump( json_decode($_POST['login']));
-// $login = $_POST['login'];
-// $login = json_decode($login, true);
-// // var_dump( json_decode($login, true));
-// var_dump ($JWTRefreshToken);
-
-$result = $jwtCodec->decode($JWTRefreshToken);
+// Required | Included
+use Classes\Login;
+// use ApiSimulatedURI\Classes\JWTCodec;
+use Classes\Traits\SessionHandlerTrait;
+// use Classes\RefreshToken;
 
 
-//? Refresh token not ok, please logout => and generate new refresh token func()
-if ($result === 'Signature mismatch') {
-    echo json_encode(['result' => $result]);
+session_start(); // session start
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(401);
+    header('Location: index.php?not_allowed');
     exit();
 }
 
-if ($result === 'Signature expired') {
-    echo json_encode(['result' => $result, 'id' => $id, 'email' => $email]);
+// $JWTRefreshTokenObj = new RefreshToken();
+// var_dump($refreshToken->checkUserSession($_POST['id']));
+// echo json_encode(['result' => $JWTRefreshTokenObj->getUserSession($_POST['id']) ]);exit();
+$login = new Login();
+
+// var_dump(['result' => $_POST['userSession']]); exit();
+
+// Normalize the post params
+list('jwt_token_refresh' => $JWTRefreshToken,
+'id' => $id,
+'email' => $email
+) = $_POST['userSession'];
+
+
+// $user = $login->get((int) $id);
+// var_dump(json_encode(['result' => $user])); exit();
+
+// $JWTRefreshTokenStatus = $JWTRefreshTokenObj->getJWTCodec()->decode($JWTRefreshToken); // #1
+// $JWTRefreshTokenStatus = $login->checkRefreshToken($_POST['userSession']); // #2 needs to change multiple Login methods 
+$JWTRefreshTokenStatus = $login->getJWC()->decode($JWTRefreshToken); // #3
+// var_dump(['result' => $JWTRefreshTokenStatus]); exit();
+
+
+// Check refresh token validity
+if ($JWTRefreshTokenStatus === 'Signature mismatch') {
+    echo json_encode([
+        'result' => $JWTRefreshTokenStatus
+    ]);
     exit();
 }
 
-// All good with the validity of the refresh token => generate a new access-token
- // Refresh token is valid & not expired
- $JWTokenPayload = [
-    'sub' => $id,
-    'email' => $email,
-    'exp' => time() + 120
-];
+if ($JWTRefreshTokenStatus === 'Signature expired') {
+    echo json_encode([
+        'result' => $JWTRefreshTokenStatus,
+        'id' => $id,
+        'email' => $email
+    ]);
+    exit();
+}
+
+// Refresh token is valid & not expired => generate a new access-token
+//  $JWTokenPayload = [
+//     'sub' => $id,
+//     'email' => $email,
+//     'exp' => time() + 120
+// ];
 
 // Create new access JWT Token
-$JWToken = $jwtCodec->encode($JWTokenPayload);
+// $JWToken = $JWTRefreshTokenObj->getJWTCodec()->encode($JWTokenPayload);
+$JWToken = $login->generateUserJWT($_POST['userSession']);  // 2 
 
-// Update user session with new JWT token
-// $this->setUserSession('jwt_token', $JWToken);
-// $this->setUserSession('jwt_token_expire', $JWTokenPayload['exp']);
+// Update the session
+$_SESSION['user']['jwt_token'] = $JWToken['jwt_token'];
+$_SESSION['user']['jwt_token_expire'] =  $JWToken['jwt_token_expire'];
 
-// return true;
 
-echo json_encode(['result' => $JWToken, 'exp' => $JWTokenPayload['exp']]);
-// var_dump($result);
+echo json_encode(['result' => $JWToken['jwt_token'], 'exp' => $JWToken['jwt_token_expire']]);

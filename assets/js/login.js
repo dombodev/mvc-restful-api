@@ -1,6 +1,6 @@
 $(document).ready(function () {   
     // Trigger counter function
-    counter(session_jwt_token_expire);
+    counter(user.jwt_token_expire);
 
     /**
      * Return the current time in seconds, embed into DOM element
@@ -51,36 +51,26 @@ $(document).ready(function () {
     });
 
     $('#refresh_token_button').on('click', function(e) {
-        var refreshToken = $('#refresh_token').val();
-        var id = user_id;
-        var email = user_email;
-        // console.log(refreshToken);
-        // TODO: handle the empty Resource <select>
         $.ajax({
             type: "POST",
             url: "http://training.local/api2/public/refresh_token.php",
             data: {
-                "refreshToken": refreshToken,
-                "id": id,
-                "email": email
+                "userSession": user
             },
             dataType: "json",
             success: function (response) {
                 if (response.result === 'Signature mismatch') {
-                    $('#jwt_token').text('There is an issue with the token.');
+                    $('#jwt_token').text('There is an issue with your access token.');
                     return;
                 }
                 if (response.result === 'Signature expired') {
                     $('#jwt_token').text('Refresh token has expired - Logout/Login again');
                     return;
-                    // header to logout
-                    // window.location.href("http://training.local/api2/public/logout.php/");
                 }
 
-                // All good with token, place the access token in the DOM 
+                // Token ok, place the access token in the DOM + show the Refresh token button 
                 $('#jwt_token').text(response.result);
-                $("#counter > strong").text(response.exp);
-                console.log(response);
+                $("#refresh_token_button").css("display", "block");
             },
             error: function(response){
                 console.log(response);
