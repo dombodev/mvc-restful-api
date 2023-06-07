@@ -17,15 +17,12 @@ To run this project, you need to have the following installed on your system:
 - MySQL 8^
 - Apache Web Server 2.3^
 
-- [Any other specific requirements, such as database server, frameworks, or libraries]
-
 ## Installation
 
 1. Clone the repository: `git clone [https://gitlab.com/dobodev/mvc-restful-api.git]`
 2. Navigate to the project directory: `cd [project directory]`
 3. Setup your local web server correspondingly to the project structure
 4. Use the mysql dump in the latest branch `07*` and hydrate your database 
-5. [Any other specific installation instructions, such as configuring the database or environment variables]
 
 ## Configuration
 
