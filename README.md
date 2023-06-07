@@ -55,3 +55,5 @@ Here are the available API endpoints:
 - /project_folder/ApiSimulatedURI/movies/ - POST - INSERT dummy movie to the API database
 - /project_folder/ApiSimulatedURI/movies/{$id} - PUT - Update movie resource with dummy data, by $id
 - /project_folder/ApiSimulatedURI/movies/{$id} - DELETE - Delete movie resource with, by $id
+
+![Logo](./screenshots/api2_1.png)
