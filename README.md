@@ -8,21 +8,35 @@ Web application for making http request to exposed RESTful application.
 - MVC design pattern
 - User Authentication
 - JWT access/refresh token layer for Authorization to api resources
+- Docker containers
 
+### Installation
+1. **Clone the repository**: into your local machine server directory /mvc-restful-api
+- [git clone [https://gitlab.com/dobodev/mvc-restful-api.git]](git clone [https://gitlab.com/dobodev/mvc-restful-api.git])
+2. **Navigate to the project directory**:
+- cd mvc-restful-api
+3. Rename the file [.env.example] => [.env]
+4. Set the correct environment variables into the [.env] file
+
+### localhost || VM
 ## Requirements
-
 To run this project, you need to have the following installed on your system:
 
 - PHP 8.0^
 - MySQL 8^
 - Apache Web Server 2.3^
 
-## Installation
+**Database Setup**:
+- Use the .sql file into [/_mysql/*.sql] and hydrate your database
 
-1. Clone the repository: `git clone [https://gitlab.com/dobodev/mvc-restful-api.git]`
-2. Navigate to the project directory: `cd [project directory]`
-3. Setup your local web server correspondingly to the project structure
-4. Use the mysql dump in the latest branch `07*` and hydrate your database 
+**Install Prerequisites**
+
+**Serve the app**
+-- Run your local server in the app root directory
+
+### Dockerize (assuming the host machine has installed Docker Engine && || Docker Desktop)
+- **docker compose up --build**
+- *(default run setup): go to  http://localhost:8008/*
 
 ## Configuration
 
@@ -31,14 +45,13 @@ Before running the project, you need to configure the following:
 - No additional configuration
 
 ## Usage
-
-1. Start the server, go to  project_root/public/index.php to access the web app interface 
+1. Start the server, go to  [project_root/public/index.php] to access the web app interface
 2. Register / Login with your User
 3. Go to your profile/login page to get your JWT token for authentication of your user and authorization
 to the API resources
 4. If using the web interface, then you're good to go and make requests to the api for CRUD operations
-OR 
-4. Use http client of your choice to make requests to the API endpoints with the Authentication header containing your JWT generated token in the Profile/Login page  
+OR
+4. Use http client of your choice to make requests to the API endpoints with the Authentication header containing your JWT generated token in the Profile/Login page
 
 ## API Endpoints
 
