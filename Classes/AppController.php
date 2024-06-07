@@ -1,57 +1,50 @@
 <?php
 namespace Classes;
 
+// Uses Class|Namespace 
 use Classes\View;
-use Classes\Database;
-use Classes\Environment;
+use Classes\Request;
+use ApiSimulatedURI\Classes\Validator;
 
+session_start(); // session
 class AppController
 {
-    private Database $model;
-    private View $view;
-    private Environment $environment;
+    private View $view;    
+    private Request $request;
     public function __construct()
     {   
-        $this->environment = new Environment();
-        $env = $this->environment->getEnvAsArray();
-
-        $this->model = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);        
         $this->view = new View();
+        $this->request = new Request();
+
+        Validator::setCSRFToken();
     }
 
     /**
-     * Handle the request
+     * Handle the incoming form request and processing it to the API
      * @param string $uri
      * @return 
      */
 
-    public function handleRequest($uri = '')
+    public function handleRequest()
     {
-        // Sanitize and validate
-        switch($uri){
-            case '':
-                echo $this->view->render('home');
-            break;
-            // default:
-            //     echo $this->view->render('error');
-            // break;
+        if ( $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit']) && $_POST['submit'] == 'submit') {
+            // Validate the form before sending to the API
+            $validatedForm = Validator::validateForm($_POST);            
+            if( $validatedForm === null){
+                echo $this->view->render('error');
+                exit();
+            }
 
-        }
-        
+            ### API request to ApiSimulatedURI/indeex, via the Request object => then use the ApiController for routing ? 
+            $apiResponse = $this->request->execute($validatedForm);
+
+            // Render the view with the response data
+            $this->view->render('response', 
+                json_decode($apiResponse, true)
+            );
+        }else{
+            echo $this->view->render('home');
+        }        
     }
-
-    // private function getQueryString($request)
-    // {
-    //     $queryString = $_SERVER['']
-    // }
-
-    public function test()
-    {
-        // echo 'App controller is working';
-        echo $this->model->test();
-        
-    }
-    
-
 
 }

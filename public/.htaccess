@@ -1,0 +1,30 @@
+# Enable mod_rewrite
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redirect all requests to index.php except for existing files and directories
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Prevent access to hidden files and directories
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Deny access to specific file types
+<FilesMatch "\.(bak|old|tpl|dist|log|ini|sh|inc|sql|swp|env|json|lock)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Deny access to configuration files
+<FilesMatch "(^|/)\.(htaccess|htpasswd|ini|phps|fla|psd|log|sh|config)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Specify default index file
+DirectoryIndex index.php

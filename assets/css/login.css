@@ -1,0 +1,83 @@
+:root {
+    font-size: 20px;
+    box-sizing: inherit;
+  }
+  
+  *,
+  *:before,
+  *:after {
+    box-sizing: inherit;
+  }
+  
+  p {
+    margin: 0;
+  }
+  
+  p:not(:last-child) {
+    margin-bottom: 1.5em;
+  }
+  
+  body {
+    font: 1em/1.618 Inter, sans-serif;
+  
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    min-height: 100vh;
+    padding: 30px;
+    
+    color: #224;
+    background:
+      url(https://source.unsplash.com/E8Ufcyxz514/2400x1823)
+      center / cover no-repeat fixed;
+  }
+  
+  .card {
+    max-width: 500px;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 35px;
+  
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 20px;
+    background-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.25);
+  
+    backdrop-filter: blur(15px);
+  }
+  
+  /* Home button */
+  .card-footer-custom {
+    font-size: 1.55em;
+    color: rgb(71, 136, 122);
+    margin: auto;
+  }
+  .card-footer-custom > a{
+    color: rgba(250, 48, 48, 0.685);
+    font-weight: 700;
+  }
+
+  #jwt_token {
+    max-width: 500px;
+    word-wrap: break-word;
+    font-size: 0.90em;
+    /* white-space: nowrap; */
+    /* overflow: hidden; */
+    /* text-overflow: ellipsis; */
+  }
+
+  #counter {
+    font-style: italic;
+  }
+
+  /* Tooltip for the jwt token field*/
+  .modal-content {
+    max-width: 100px;
+    padding: 0.2em 0.5em;
+    margin: auto;
+    text-align: center;
+  }
+  
