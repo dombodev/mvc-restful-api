@@ -1,5 +1,6 @@
 <?php
-namespace Classes;
+namespace ApiSimulatedURI\Classes;
+
 class Database
 {
     private $host;
@@ -32,20 +33,22 @@ class Database
                 \PDO::ATTR_STRINGIFY_FETCHES => false
             ]);
         }
-
         return $this->connection;
-
     }
 
-    public function test()
+    /**
+     * Perform PDO sql query
+     * @param string $sql
+     * @return array|null
+     */
+    public function sqlQuery($sql): ?array
     {
-        $sql = "SELECT * FROM users";
-
-        $connection = $this->getConnection()->query($sql);
-        $connection->execute();
-
-        return json_encode($connection->fetchAll());
-
+        $stmt = $this->getConnection()->query($sql);
+        $stmt->execute();
+        
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
+
+
 }
 

@@ -1,12 +1,19 @@
 <?php
 namespace Classes;
+
+use Classes\Environment;
 class View
 {
-    protected string $viewDirectory;
+    private string $viewDirectory;
+
+    private Environment $environment;
 
     public function __construct()
     {
-        $this->viewDirectory = $_SERVER["DOCUMENT_ROOT"].'/api2/views/'; // adjust accordingly yo server configuration
+        $this->environment = new Environment();
+        $env = $this->environment->getEnvAsArray();
+        // $this->viewDirectory = $_SERVER["DOCUMENT_ROOT"].'/api2/views/'; // adjust accordingly yo server configuration
+        $this->viewDirectory = $env['VIEWS_ROOT_DIR']; // adjust accordingly yo server configuration
     }
 
     /**
@@ -14,34 +21,28 @@ class View
      * @param string $view, @param array $args
      * @return mixed View template
      */
-    public function render(string $view, array $args=[])
+    public function render(string $view, array $data=[])
     {
         switch ($view) {
             case 'home':
-                try{
-                    // TODO: refactor
-                    if(!file_exists($this->viewDirectory.'header.php') ||
-                        !file_exists($this->viewDirectory.'content.php') ||
-                        !file_exists($this->viewDirectory.'footer.php')
-                        )
-                    {
-                        throw new \Exception("Template: $view, was not found");
-                    }
-                    require($this->viewDirectory.'header.php');
-                    require($this->viewDirectory.'content.php');
-                    require($this->viewDirectory.'footer.php');
-                }catch(\Exception $ex){
-                    echo $ex->getMessage();
-                }
+                require($this->viewDirectory.'header.php');
+                require($this->viewDirectory.'content.php');
+                require($this->viewDirectory.'footer.php');
+                break;
+            case 'response':
+                require($this->viewDirectory.'/response/header.php');
+                require($this->viewDirectory.'/response/response.php');
+                require($this->viewDirectory.'/response/footer.php');
+                break;
+            case 'error':
+                require($this->viewDirectory.'/error/header.php');
+                require($this->viewDirectory.'/error/error.php');
+                require($this->viewDirectory.'/error/footer.php');
+                break;
+            default :
+                http_response_code(204);
             break;
-            // default: '':
-            // break;
         }
-    }
-
-    protected function checkFileExist()
-    {
-
     }
 }
 
