@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace ApiSimulatedURI\Classes;
 
-// Uses Class|Namespace 
+// Uses Class|Namespace
 use ApiSimulatedURI\Classes\Database;
 use ApiSimulatedURI\Classes\JWTCodec;
 use Classes\Environment;
 use Classes\Login;
 class Authentication
 {
-    private Database $database;    
+    private Database $database;
     private Environment $environment;
     private Login $login;
     private JWTCodec $jwtCodec;
@@ -21,7 +21,7 @@ class Authentication
         $this->environment = new Environment();
         $env = $this->environment->getEnvAsArray();
 
-        $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
+        $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USER'], $env['DB_PASSWORD']);
 
         $this->login = new Login();
 
@@ -37,11 +37,11 @@ class Authentication
         if ( !isset($_SERVER['HTTP_X_API_KEY']) || !isset($_SERVER['HTTP_X_USER_EMAIL']) ) {
             return null;
         }
-        
+
         // Check db credentials
         list($apiToken, $email) = array($_SERVER['HTTP_X_API_KEY'], $_SERVER['HTTP_X_USER_EMAIL']);
         $record = $this->login->apiTokenCompare($apiToken, $email);
-        
+
         if ($record == 0) {
             return false;
         }
@@ -68,7 +68,7 @@ class Authentication
             // Check db credentials
             list('api_key' => $apiToken, 'email' => $email) = $requestAuthData;
             $record = $this->login->apiTokenCompare($apiToken, $email);
-            
+
             // Not authenticated
             if ($record == 0) {
                 return false;
@@ -104,7 +104,7 @@ class Authentication
             if ($decodedJWToken === 'Signature expired') {
                 return (int) -1;
             }
-            
+
             return $decodedJWToken; // the decoded payload
         } else {
             // Authorization header is missing or malformed

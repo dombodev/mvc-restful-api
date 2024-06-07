@@ -1,7 +1,7 @@
 <?php
 namespace Classes;
 
-// Uses Class|Namespace 
+// Uses Class|Namespace
 use ApiSimulatedURI\Classes\Database;
 use ApiSimulatedURI\Classes\JWTCodec;
 use Classes\Environment;
@@ -25,11 +25,11 @@ class Login
         $environment = new Environment();
         $env = $environment->getEnvAsArray();
 
-        $database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
+        $database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USER'], $env['DB_PASSWORD']);
         $this->databaseConnection = $database->getConnection();
 
         $this->jwtCodec = new JWTCodec($env['SECRET_KEY']);
-        
+
         // if (!is_null($id)) {
 
         // }
@@ -42,7 +42,7 @@ class Login
     public function apiTokenCompare($apiToken, $email): int
     {
         $sql = "SELECT id FROM login
-                WHERE api_key=:api_key 
+                WHERE api_key=:api_key
                 AND email=:email
                 LIMIT 1
                 ";
@@ -72,19 +72,19 @@ class Login
             if (password_verify($password, $registered['password'])) {
                 // echo 'Password verified';
                 $userSession = $this->checkUserSession($registered); // user session for the logged/registered user
-                
+
                 // no session
                 if (!$userSession) {
                     // generate new jwt token and add it to the registered user dataset
                     $jwtToken = $this->generateUserJWT($registered); // token + token expiration time
                     $registered['jwt_token'] = $jwtToken['jwt_token'];
                     $registered['jwt_token_expire'] = $jwtToken['jwt_token_expire'];
-                    
+
                     // Check if the refresh token has expired and if so regenerate the token
                     $JWTRefreshToken = $this->checkRefreshToken($registered, true);
 
                     // Bad token
-                     if ($JWTRefreshToken === -1) {                        
+                     if ($JWTRefreshToken === -1) {
                         return -1;
                         exit();
                     }
@@ -93,7 +93,7 @@ class Login
                         $this->initUserSession($registered); // session with not expired token
                         return true;
                     }
-                    
+
                     $this->initUserSession($JWTRefreshToken); // session with new refresh token
                     return true;
                 }
@@ -123,16 +123,16 @@ class Login
 
         $sql = "SELECT id, email, password, jwt_token_refresh, created_at
                 FROM login
-                WHERE email=:email 
+                WHERE email=:email
                 LIMIT 1
                 ";
-        
+
         $stmt = $this->databaseConnection->prepare($sql);
         $stmt->bindValue(':email', $email, \PDO::PARAM_STR);
         $stmt->execute();
-        
+
         $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-        
+
         return empty($result) ? null : $result;
     }
 
@@ -144,38 +144,38 @@ class Login
     {
         $sql = "INSERT INTO login (username, email, password, api_key, created_at)
             VALUES (:username, :email, :password, :api_key, :created_at)";
-            
+
         $stmt = $this->databaseConnection->prepare($sql);
-        
+
         $password_hash = password_hash($_POST["password"], PASSWORD_DEFAULT); // Generate password hash
         $api_key = bin2hex(random_bytes(16)); // Generate API key
 
-        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia'));
         $date = $date->format("Y-m-d H:i:s");
-        
+
         $stmt->bindValue(":username", $_POST["username"], \PDO::PARAM_STR);
         $stmt->bindValue(":email", $_POST["email"], \PDO::PARAM_STR);
         $stmt->bindValue(":password", $password_hash, \PDO::PARAM_STR);
         $stmt->bindValue(":api_key", $api_key, \PDO::PARAM_STR);
         $stmt->bindValue(":created_at", $date, \PDO::PARAM_STR);
-        
+
         $stmt->execute(); // save the user
 
         // Refresh token db update , and session update for the last db record
         $lastRecord = $this->getLastRow(); // get the last record
         $lastRecord = $lastRecord[0];
-        
+
         $JWTokenRefresh = $this->generateUserJWTRefresh($lastRecord);
-        
+
         // Store the refresh token only in the  database
         $updateJWT = $this->updateJWT($lastRecord['id'], $JWTokenRefresh);
-        
+
         if ($updateJWT) {
             return true;
         }
 
         // db save failed
-        return false;       
+        return false;
     }
 
     /**
@@ -224,9 +224,9 @@ class Login
      */
     private function getLastRow(): ?array
     {
-        $sql = "SELECT id 
+        $sql = "SELECT id
                 FROM login
-                ORDER BY id DESC 
+                ORDER BY id DESC
                 LIMIT 1
         ";
         $stmt = $this->databaseConnection->prepare($sql);
@@ -239,7 +239,7 @@ class Login
     /**
      * Generate the JWT token for registered user
      * @param array $user
-     * @return  array ['jwt_token', 'jwt_token_expire'] 
+     * @return  array ['jwt_token', 'jwt_token_expire']
      */
     public function generateUserJWT(array $user): array
     {
@@ -302,15 +302,15 @@ class Login
     public function checkRefreshToken(array $registeredUser, $regenerate=null): bool|array|int
     {
         $registeredUserRefreshToken = $this->jwtCodec->decode($registeredUser['jwt_token_refresh']); // decode the jwt token
-        
+
         // No valid refresh token
         if ($registeredUserRefreshToken === 'Signature mismatch') {
             return -1;
         }
 
-        if ($registeredUserRefreshToken === 'Signature expired' && $regenerate !== null) {            
+        if ($registeredUserRefreshToken === 'Signature expired' && $regenerate !== null) {
             $JWTokenRefresh = $this->generateUserJWTRefresh($registeredUser); // new refresh token
-            
+
             // Update the user refresh token in database
             $this->updateJWT($registeredUser['id'], $JWTokenRefresh);
 
@@ -322,7 +322,7 @@ class Login
     }
 
     /**
-     * 
+     *
      */
     public function get(int $id)
     {

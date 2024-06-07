@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ApiSimulatedURI\Classes;
 
-// Uses Class|Namespace 
+// Uses Class|Namespace
 use ApiSimulatedURI\Classes\Database;
 use Classes\Environment;
 use ApiSimulatedURI\Classes\Authentication;
@@ -13,7 +13,7 @@ use ApiSimulatedURI\Models\Movie;
 
 class ApiController
 {
-    private Database $database;    
+    private Database $database;
     private Environment $environment;
     private User $user;
     private Movie $movie;
@@ -24,7 +24,7 @@ class ApiController
         $this->environment = new Environment();
         $env = $this->environment->getEnvAsArray();
 
-        $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USERNAME'], $env['DB_PASSWORD']);
+        $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USER'], $env['DB_PASSWORD']);
 
         $this->user = new User($this->database);
         $this->movie = new Movie($this->database);
@@ -45,7 +45,7 @@ class ApiController
 
     /**
      * Process the form resource change request, and return the json encoded (array) response from the API Database
-     * @param array $requestData 
+     * @param array $requestData
      * @param bool $ajax
      * @return mixed
      */
@@ -56,7 +56,7 @@ class ApiController
     // return json_encode([
     // 'records'   => $authenticated
     // ]);
-        
+
         // Allow ajax request to make GET request for the data unauthenticated !
         if (is_null($authenticated) && $ajax === false) {
             return $this->failedAuthentication('The request is not authenticated');
@@ -73,25 +73,25 @@ class ApiController
 
         // Dynamic home page table data loading via ajax
         if($ajax){
-            $result = $this->getAjaxData($requestData);            
+            $result = $this->getAjaxData($requestData);
             return json_encode([
                 'responseData' => $result
             ]);
             exit;
         }
 
-        ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API         
+        ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API
         switch ($requestData['method']) {
             case 'GET':
-                //  return  file_get_contents('php://input'); exit;  
-                //  return json_encode($_SERVER);  
+                //  return  file_get_contents('php://input'); exit;
+                //  return json_encode($_SERVER);
                 if (is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
-                        case 'users': 
+                        case 'users':
                             $users = $this->user->getAll();
                             return $this->successfullGetResponse($requestData['resource'], $users);
                         break;
-                        case 'movies': 
+                        case 'movies':
                             $movies = $this->movie->getAll();
                             return $this->successfullGetResponse($requestData['resource'], $movies);
                         break;
@@ -133,21 +133,21 @@ class ApiController
                             return $this->successfulPostResponse($requestData['resource'], $result);
                         break;
                     }
-                } 
+                }
                 return $this->failedPostResponse($requestData['resource'], 'Invalid POST request');
                 break;
-            case 'PUT': 
+            case 'PUT':
                 if (!is_null($requestData['id'])) {
-                    switch ($requestData['resource']) {                            
+                    switch ($requestData['resource']) {
                         case 'users':
-                            $result = $this->user->update($requestData['id']);                                   
+                            $result = $this->user->update($requestData['id']);
                             if (!$result) {
                                 return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
                             }
                             return $this->successfulPutResponse($requestData['resource'], $result);
                         break;
                         case 'movies':
-                            $result = $this->movie->update($requestData['id']);                                   
+                            $result = $this->movie->update($requestData['id']);
                             if (!$result) {
                                 return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
                             }
@@ -156,8 +156,8 @@ class ApiController
                     }
                 }
                 return $this->invalidPutResponse($requestData['resource'], 'Invalid PUT request');
-                break; 
-            case 'DELETE': 
+                break;
+            case 'DELETE':
                 if (!is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':
@@ -176,7 +176,7 @@ class ApiController
                             }
                             return $this->successfulDeleteResponse($requestData['resource'], $result);
                         break;
-                    }                    
+                    }
                 }
                 return $this->invalidDeleteRequest($requestData['resource'], 'Invalid DELETE request');
             break;
@@ -184,7 +184,7 @@ class ApiController
                 return $this->invalidRequestType();
             break;
         }
-    }       
+    }
 
     /**
      * Return the collection of $resource data for the form index page
@@ -194,11 +194,11 @@ class ApiController
     protected function getAjaxData($requestData): ?array
     {
         switch ($requestData['ajax_rest_form_resource']) {
-            case 'users': 
+            case 'users':
                 $users = $this->user->getAll();
                 return $users;
             break;
-            case 'movies': 
+            case 'movies':
                 $movie = $this->movie->getAll();
                 return $movie;
             break;
@@ -212,11 +212,11 @@ class ApiController
 
     /**
      * Self explanatory returns for the different types of requests
-     * 
+     *
      */
     protected function successfullGetResponse($resource, $data)
     {
-        http_response_code(200);        
+        http_response_code(200);
         return json_encode([
             'status_code' => http_response_code(),
             'request' => 'GET',
@@ -279,7 +279,7 @@ class ApiController
             'request' => 'PUT',
             'resource' => $resource,
             'error' => $message
-        ]);   
+        ]);
     }
 
     protected function invalidPutResponse($resource, $message)
@@ -292,7 +292,7 @@ class ApiController
             'error' => $message
         ]);
     }
-     
+
     protected function failedDeleteResponse($resource, $message)
     {
         http_response_code(404);
@@ -301,7 +301,7 @@ class ApiController
             'request' => 'DELETE',
             'resource' => $resource,
             'error' => $message
-        ]); 
+        ]);
     }
 
     protected function successfulDeleteResponse($resource, $data)
@@ -341,5 +341,5 @@ class ApiController
             'error' => $message
         ]);
     }
-        
+
 }
