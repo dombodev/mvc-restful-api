@@ -38,16 +38,17 @@
       <div class="content">
         <span class="stars"></span>
         <?php
-            if (isset($data['records'])) {
-                foreach ($data['records'] as $index => $record) {
-                    foreach ($record as $key => $value) {
-                      echo '
-                        <p class="python"><strong>'. $key . '</strong> : ' . $value .'</p>
+        if (isset($data['records'])) {
+            foreach ($data['records'] as $index => $record) {
+                foreach ($record as $key => $value) {
+                    echo '
+                        <p class="python"><strong>' . $key . '</strong> : ' . $value . '</p>
                         ';
-                      }
-                      echo '<hr class="border border-danger border-3 opacity-50"/>';
-                    }
-            } ?>
+                }
+
+                  echo '<hr class="border border-danger border-3 opacity-50"/>';
+            }
+        } ?>
       </div>
     </div>
     <div class="face face2">

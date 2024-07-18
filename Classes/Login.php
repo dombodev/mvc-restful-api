@@ -5,6 +5,7 @@ namespace Classes;
 use ApiSimulatedURI\Classes\Database;
 use ApiSimulatedURI\Classes\JWTCodec;
 use Classes\Traits\SessionHandlerTrait;
+
 class Login
 {
     use SessionHandlerTrait;
@@ -19,7 +20,7 @@ class Login
     private $environment;
     private $databaseConnection;
     private $jwtCodec;
-    public function __construct($id=null)
+    public function __construct($id = null)
     {
         $database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
         $this->databaseConnection = $database->getConnection();
@@ -80,7 +81,7 @@ class Login
                     $JWTRefreshToken = $this->checkRefreshToken($registered, true);
 
                     // Bad token
-                     if ($JWTRefreshToken === -1) {
+                    if ($JWTRefreshToken === -1) {
                         return -1;
                     }
 
@@ -92,13 +93,14 @@ class Login
                     $this->initUserSession($JWTRefreshToken); // session with new refresh token
                     return true;
                 }
+
                 // We have user session
                 return true;
-            }else{
+            } else {
                 // echo 'Password not verified';
                 return false;
             }
-        }else{
+        } else {
             // no user
             return null;
         }
@@ -294,9 +296,9 @@ class Login
      * @param array $registeredUser, @param bool $regenarate - whether to regenerate the refresh token
      * @return bool|array|int
      */
-    public function checkRefreshToken(array $registeredUser, $regenerate=null): bool|array|int
+    public function checkRefreshToken(array $registeredUser, $regenerate = null): bool|array|int
     {
-        $registeredUserRefreshToken = $this->jwtCodec->decode($registeredUser['jwt_token_refresh']); // decode the jwt token
+        $registeredUserRefreshToken = $this->jwtCodec->decode($registeredUser['jwt_token_refresh']);
 
         // No valid refresh token
         if ($registeredUserRefreshToken === 'Signature mismatch') {

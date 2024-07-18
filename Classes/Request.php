@@ -1,4 +1,5 @@
 <?php
+
 namespace Classes;
 
 class Request
@@ -42,7 +43,7 @@ class Request
         $apiUrl .= $parameters['resource'] . '/';
 
         // Add the {$id} to the uri
-        if($parameters['id'] != null){
+        if ($parameters['id'] != null) {
             $apiUrl .= $parameters['id'];
         }
 
@@ -54,7 +55,7 @@ class Request
             // "X-USER-EMAIL: ".$parameters['email'],
 
             // #2 Http Authorization Header Bearer token
-            "Authorization: Bearer ". $parameters['jwtToken'],
+            "Authorization: Bearer " . $parameters['jwtToken'],
         );
 
         // body which may be attached to the curl setopt command
@@ -62,12 +63,14 @@ class Request
         //     'name' => 'New Test Api Repo Creation',
         //     'description' => 'Dummy Description',
         // ]);
-        // $payload = json_encode($parameters); //INFO: later stage we can include the user custom data for patch requests
 
-        // callback function triggered with curl_setopt_array => CURLOPT_HEADERFUNCTION with passed headerResponse received....
+        // INFO: later stage we can include the user custom data for patch
+        // $payload = json_encode($parameters); requests
+
+        // callback fn triggered with curl_setopt_array => CURLOPT_HEADERFUNCTION passed headerResponse
         // $responseHeaders[] - will receive full response headers
         $responseHeaders = [];
-        $headerCallback = function($curlHandle, $headerResponse) use(&$responseHeaders) {
+        $headerCallback = function ($curlHandle, $headerResponse) use (&$responseHeaders) {
             $length = strlen($headerResponse);
             $responseHeaders[] = $headerResponse;
             return $length;
@@ -101,10 +104,4 @@ class Request
         // var_dump($result);
         return $result;
     }
-
-
-
-
-
-
 }

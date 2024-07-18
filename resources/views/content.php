@@ -1,12 +1,15 @@
 <div>
   <div class="login">
     <p>User: <?php echo isset($_SESSION['user']) ? $_SESSION['user']['email'] : ''; ?></p>
-    <p>Registered: <?php echo isset($_SESSION['user']['registered']) ? $_SESSION['user']['registered'] : '0000-00-00'; ?></p>
-    <?php echo !isset($_SESSION['user']) ? '<a href="../public/register.php" type="button" class="btn btn-success">Login</a>':
-       '<a href="../public/login.php" type="button" class="btn btn-success">Profile</a>
-       <a href="../public/logout.php" type="button" class="btn btn-danger">Logout</a>
+    <p>Registered:
+        <?php echo isset($_SESSION['user']['registered']) ? $_SESSION['user']['registered'] : '0000-00-00'; ?>
+    </p>
+    <?php echo !isset($_SESSION['user']) ?
+        '<a href="../public/register.php" type="button" class="btn btn-success">Login</a>' :
+        '<a href="../public/login.php" type="button" class="btn btn-success">Profile</a>
+        <a href="../public/logout.php" type="button" class="btn btn-danger">Logout</a>
        ';
-      ?>
+    ?>
     <!-- <select>Choose API Authentication type</select> -->
   </div>
         <div class="row align-items-center" style="height: 100vh;">
@@ -17,8 +20,16 @@
             <!-- Input fields -->
             <div class="form-group">
               <div class="form-group">
-                <label for="rest_form_resource" class="rest_form_resource" style="font-weight:bold">Resource Data type:</label>
-                <select class="form-select my-2" aria-label="Resource type" id="rest_form_resource" name="rest_form_resource" >
+                <label for="rest_form_resource"
+                    class="rest_form_resource"
+                    style="font-weight:bold"
+                >Resource Data type:
+                </label>
+                <select class="form-select my-2"
+                    aria-label="Resource type"
+                    id="rest_form_resource"
+                    name="rest_form_resource"
+                >
                   <option value="">Choose an option</option>
                   <option value="users">Users</option>
                   <option value="movies">Movies</option>
@@ -36,14 +47,43 @@
             </div>
             <div class="form-group">
               <label for="rest_form_resource_id">Resource identifier:</label>
-              <input type="text" class="form-control resource my-2" id="rest_form_resource_id" placeholder="Recource id" name="rest_form_resource_id"/>
+              <input type="text"
+                class="form-control
+                resource my-2"
+                id="rest_form_resource_id"
+                placeholder="Recource id"
+                name="rest_form_resource_id"
+              >
             </div>
             <!-- Hidden csrf token for check when form submition -->
-            <input type="hidden" class="form-control resource my-2" id="csrf_token" name="csrf_token" value="<?php echo isset($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : ''; ?>"/>
+            <input type="hidden"
+                class="form-control resource my-2"
+                id="csrf_token"
+                name="csrf_token"
+                value="<?php echo isset($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : ''; ?>"
+            >
             <!-- Hidden inputs for validating the request on the server -->
-            <input type="hidden" class="form-control resource my-2" id="api_key" name="api_key" value="<?php echo isset($_SESSION['user']['api_key']) ? $_SESSION['user']['api_key'] : '';?>" />
-            <input type="hidden" class="form-control resource my-2" id="email" name="email" value="<?php echo isset($_SESSION['user']['email']) ? $_SESSION['user']['email'] : ''; ?>" />
-            <input type="hidden" class="form-control resource my-2" id="jwt_token" name="jwt_token" value="<?php echo isset($_SESSION['user']['jwt_token']) ? $_SESSION['user']['jwt_token'] : '';?>" />
+            <input type="hidden"
+                class="form-control
+                resource my-2"
+                id="api_key"
+                name="api_key"
+                value="<?php echo isset($_SESSION['user']['api_key']) ? $_SESSION['user']['api_key'] : '';?>"
+            >
+            <input type="hidden"
+                class="form-control
+                resource my-2"
+                id="email"
+                name="email"
+                value="<?php echo isset($_SESSION['user']['email']) ? $_SESSION['user']['email'] : ''; ?>"
+            >
+            <input type="hidden"
+                class="form-control
+                resource my-2"
+                id="jwt_token"
+                name="jwt_token"
+                value="<?php echo $_SESSION['user']['jwt_token'] ?? '';?>"
+            >
 
             <button type="submit" name="submit" value="submit" class="btn btn-primary btn-customized mt-4">
               Make Request

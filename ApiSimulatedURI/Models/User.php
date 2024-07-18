@@ -1,7 +1,7 @@
 <?php
+
 namespace ApiSimulatedURI\Models;
 
-// Uses Class|Namespace 
 use ApiSimulatedURI\Classes\Database;
 
 class User
@@ -12,7 +12,7 @@ class User
     private $gender;
     private $ip_address;
     private $created_at;
-    private $updated_at;    
+    private $updated_at;
     private $database;
 
     public function __construct(Database $database)
@@ -32,10 +32,10 @@ class User
         // $result = $this->database->sqlQuery($sql); // refactor to move logic into the db?
         $stmt = $this->database->query($sql, \PDO::FETCH_ASSOC);
         $result = $stmt->fetchAll();
-        
+
         return $result;
     }
-    
+
     /**
      * Get user by ID
      * @param int $id
@@ -46,7 +46,7 @@ class User
         $sql = "SELECT first_name, last_name, email, gender, ip_address, created_at
                 FROM users
                 WHERE id=:id";
-        
+
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
         $stmt->execute();
@@ -63,7 +63,7 @@ class User
     {
         $sql = "INSERT into users
                     (first_name, last_name, email, gender, ip_address, created_at)
-                    VALUES 
+                    VALUES
                     (:first_name, :last_name, :email, :gender, :ip_address, :created_at)
                 ";
         $stmt = $this->database->prepare($sql);
@@ -82,7 +82,7 @@ class User
                 'created' => $stmt->rowCount(),
                 'last_record' => $this->getLastRow()
             ];
-        }            
+        }
 
         return [
             'created' => $rowCount,
@@ -98,21 +98,26 @@ class User
     public function update($id): ?array
     {
         $sql = "SELECT first_name, last_name, email, gender, ip_address, created_at
-                FROM users 
+                FROM users
                 WHERE id = :id";
-        
+
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
-        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);        
-        if(!empty($resourceId)){
-            $updatedObj = $this->mockerUpdate();            
-            list('first_name' => $first_name, 'last_name' => $last_name, 'email' => $email, 'gender' => $gender,
-                 'ip_address' => $ip_address, 'updated_at' => $updated_at
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!empty($resourceId)) {
+            $updatedObj = $this->mockerUpdate();
+            list(
+                'first_name' => $first_name,
+                'last_name' => $last_name,
+                'email' => $email,
+                'gender' => $gender,
+                'ip_address' => $ip_address,
+                'updated_at' => $updated_at
                  ) = $updatedObj;
 
-                $sql = "UPDATE users 
+                $sql = "UPDATE users
                         SET first_name = :first_name,
                             last_name = :last_name,
                             email = :email,
@@ -136,6 +141,7 @@ class User
                     'id' => $id,
                 ];
         }
+
         return null;
     }
 
@@ -146,17 +152,17 @@ class User
      */
     public function delete($id): ?array
     {
-        $sql = "SELECT id, first_name, last_name, email, gender, ip_address, created_at 
-                FROM users 
+        $sql = "SELECT id, first_name, last_name, email, gender, ip_address, created_at
+                FROM users
                 WHERE id = :id";
-                
+
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
-        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);        
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
         if (!empty($resourceId)) {
-            $sql = "DELETE FROM users 
+            $sql = "DELETE FROM users
                     WHERE id= :id
                     ";
 
@@ -170,6 +176,7 @@ class User
                 'updated' => [$resourceId]
             ];
         }
+
         // Not found
         return null;
     }
@@ -185,7 +192,7 @@ class User
                 FROM users
                 ORDER BY id DESC
                 LIMIT 1";
-                
+
         $stmt = $this->database->prepare($sql);
 
         $stmt->execute();
@@ -199,8 +206,8 @@ class User
      * @return array
      */
     public function mocker(): array
-    {        
-        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
+    {
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia'));
 
         return [
             'first_name' => 'User Dummy first name',
@@ -217,9 +224,9 @@ class User
      * @return array
      */
     public function mockerUpdate(): array
-    {        
-        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
-        
+    {
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia'));
+
         return [
             'first_name' => 'Updated User Dummy first name',
             'last_name' =>  'Updated User Dummy last name',
@@ -228,6 +235,5 @@ class User
             'ip_address' =>  'updated.12.123.1234.2',
             'updated_at' =>  $date->format("Y-m-d H:i:s")
         ];
-    }     
-
+    }
 }
