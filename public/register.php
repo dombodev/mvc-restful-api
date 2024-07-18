@@ -1,10 +1,7 @@
 <?php
-// Required | Included
-require_once __DIR__.'/../config/autoloader.php';
 
-session_start(); // session
+require_once __DIR__.'/../config/bootstrap.php';
 
-// Uses Class|Namespace
 use Classes\Login;
 
 // Handle the registration form

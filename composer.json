@@ -1,0 +1,21 @@
+{
+    "name": "dobodev/mvc-restful-api",
+    "description": "MVC Restful API",
+    "license": "MIT",
+    "type": "application",
+    "authors": [
+        {
+            "name": "Doychin Borisov",
+            "email": "doychin.borisov.dev@gmail.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Classes\\": "Classes/",
+            "ApiSimulatedURI\\": "ApiSimulatedURI/"
+        }
+    },
+    "require": {
+        "vlucas/phpdotenv": "^5.6"
+    }
+}

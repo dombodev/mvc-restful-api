@@ -1,8 +1,6 @@
 <?php
 namespace Classes\Traits;
 
-session_start();
-
 /**
  * Handling server sessions
  */
@@ -13,7 +11,7 @@ trait SessionHandlerTrait
      * @return void
      */
     public function initUserSession($user): void
-    {   
+    {
         $_SESSION['user'] = [
             'id' => $user['id'],
             'email' => $user['email'],
@@ -24,18 +22,16 @@ trait SessionHandlerTrait
         ];
         // setcookie('user', json_encode($_SESSION['user']));
     }
-    
+
     /**
      * Remove session based on key
      * @return void
      */
     public function unsetSession($key): void
     {
-        // $this->startSession();
-
         if (isset($_SESSION[$key])) {
             unset($_SESSION[$key]);
-        }        
+        }
     }
 
     /**
@@ -44,7 +40,7 @@ trait SessionHandlerTrait
      */
     public function checkUserSession($user): array|bool
     {
-        if ( !isset($_SESSION['user']) && 
+        if ( !isset($_SESSION['user']) &&
             $_SESSION['user']['id'] != $user['id']
         ) {
             return false;

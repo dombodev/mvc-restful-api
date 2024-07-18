@@ -1,25 +1,33 @@
-# Turn the Apache RewriteEngine On
+# Enable mod_rewrite
+<IfModule mod_rewrite.c>
+    RewriteEngine On
 
-# DirectoryIndex index.php
-#Options +FollowSymLinks -MultiViews
+    # Redirect all requests to api/index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
 
-RewriteEngine On
-# RewriteBase /var/www/html/training/api/tasks/
-#  RewriteBase /training/api/tasks/
+# Disable directory listing
+Options -Indexes
 
-# Add Rules to ignore loading any file | directory | symbolic-links
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_FILENAME} !-l
+# Deny direct access to PHP files except index.php
+<FilesMatch "\.php$">
+    Order deny,allow
+    Deny from all
+</FilesMatch>
 
-# For any url to run index.php + [L] to stop processing
-# RewriteRule . index.php [L]
+# Deny access to specific files
+<FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|xml|dist|neon|example|php~|phps|php5|php7|php8)$">
+    Require all denied
+</FilesMatch>
 
-# // specific end after the url
-#RewriteRule ^about$ about.html [NC] 
+# Allow index.php to be accessed
+<Files index.php>
+    Order allow,deny
+    Allow from all
+</Files>
 
-# any naming { . } after the url {api/tasks/$boom  } will attmept to load the ==> index.php
-RewriteRule . index.php [L] 
 
 # Apache Authorization header setup : SetEnvIf with the name of the header (Authorization) +  (.*) - any char + HTTP_AUTHORIZATION env variable to same value
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
