@@ -1,13 +1,11 @@
-# Prevent directory listing
+# Enable Rewrite Engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+   # Redirect all requests to the public folder
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Deny directory listing
 Options -Indexes
-
-# Enable mod_rewrite
-RewriteEngine On
-
-# Allow access to assets directory
-RewriteCond %{REQUEST_URI} ^/assets/ [NC]
-RewriteRule ^ - [L]
-
-# Allow access to public
-RewriteCond %{REQUEST_URI} ^/public
-RewriteRule ^ - [L]
