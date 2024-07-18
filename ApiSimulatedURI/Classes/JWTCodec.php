@@ -1,4 +1,5 @@
 <?php
+
 namespace ApiSimulatedURI\Classes;
 
 class JWTCodec
@@ -12,7 +13,7 @@ class JWTCodec
 
     /*
     * Encode the 3 parts of the jwt {header.payload.signature} where signature is hashed header and payload
-    * @param array $payload - our custom payload data 
+    * @param array $payload - our custom payload data
     */
     public function encode(array $payload): string
     {
@@ -21,7 +22,7 @@ class JWTCodec
             'typ' => "JWT",
             'alg' => "HS256"
         ]);
-        
+
         // encoded header part
         $header = $this->base64UrlEncode($header);
 
@@ -30,11 +31,12 @@ class JWTCodec
         $payload = $this->base64UrlEncode($payload);
 
         // the hardcoded key-parameter is generated via online 256 HEX generator
-        $signature = hash_hmac("sha256",
-                                 $header. "." . $payload,
-                                 $this->key,
-                                 true
-                                );        
+        $signature = hash_hmac(
+            "sha256",
+            $header . "." . $payload,
+            $this->key,
+            true
+        );
         // encoded signature
         $signature = $this->base64UrlEncode($signature);
 
@@ -47,23 +49,28 @@ class JWTCodec
     public function decode(string $token): array|string
     {
         // Check if we got the correct structure of the jwt token
-        if(preg_match("/^(?<header>.+)\.(?<payload>.+)\.(?<signature>.+)$/",
-                                    $token,
-                                    $matches) !== 1){
+        if (
+            preg_match(
+                "/^(?<header>.+)\.(?<payload>.+)\.(?<signature>.+)$/",
+                $token,
+                $matches
+            ) !== 1
+        ) {
             throw new \Exception("Invalid token format");
         }
 
-        // 
-        $signature = hash_hmac("sha256",
-                                 $matches['header']. "." . $matches['payload'],
-                                 $this->key,
-                                 true
-                                );     
-        
+        //
+        $signature = hash_hmac(
+            "sha256",
+            $matches['header'] . "." . $matches['payload'],
+            $this->key,
+            true
+        );
+
         $signatureFromToken = $this->base64UrlDecode($matches['signature']);
 
         // Compare the hashes
-        if( !hash_equals($signature, $signatureFromToken) ){
+        if (!hash_equals($signature, $signatureFromToken)) {
             // throw new \Exception("Signature mismatch");
             // throw new InvalidSignatureException();
             return 'Signature mismatch';
@@ -73,7 +80,7 @@ class JWTCodec
         $payload = json_decode($this->base64UrlDecode($matches['payload']), true);
 
         // Check for the exp-claim in the payload. If we got expired token
-        if( $payload['exp'] < time() ){
+        if ($payload['exp'] < time()) {
             // throw new \Exception("Signature expired");
             // throw new TokenExpiredException();
             return 'Signature expired';
@@ -94,15 +101,14 @@ class JWTCodec
         );
     }
 
-    private function base64UrlDecode(string $text): string 
+    private function base64UrlDecode(string $text): string
     {
-        return base64_decode(str_replace(
-            ['-', '_'], 
-            ['+', '/'], 
-            $text
+        return base64_decode(
+            str_replace(
+                ['-', '_'],
+                ['+', '/'],
+                $text
             )
         );
     }
-
 }
-

@@ -1,7 +1,7 @@
 <?php
+
 namespace ApiSimulatedURI\Models;
 
-// Uses Class|Namespace 
 use ApiSimulatedURI\Classes\Database;
 
 class Movie
@@ -32,7 +32,7 @@ class Movie
         // $result = $this->database->sqlQuery($sql); // refactor to move logic into the db?
         $stmt = $this->database->query($sql, \PDO::FETCH_ASSOC);
         $result = $stmt->fetchAll();
-        
+
         return $result;
     }
 
@@ -42,11 +42,11 @@ class Movie
      */
     public function getByID(int $id): ?array
     {
-        $sql = "SELECT id, name, country, info, year, created_at, updated_at 
-                FROM movies 
+        $sql = "SELECT id, name, country, info, year, created_at, updated_at
+                FROM movies
                 WHERE id=:id
                 ";
-        
+
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
         $stmt->execute();
@@ -58,7 +58,7 @@ class Movie
     {
         $sql = "INSERT into movies
                  (name, country, info, year, created_at)
-                 VALUES 
+                 VALUES
                  (:name, :country, :info, :year, :created_at)";
         $stmt = $this->database->prepare($sql);
 
@@ -76,12 +76,12 @@ class Movie
                 'created' => $stmt->rowCount(),
                 'last_record' => $this->getLastRow()
             ];
-        }            
-        
+        }
+
         return [
             'created' => $rowCount,
             'last_record' => null
-        ];    
+        ];
     }
 
     /**
@@ -91,24 +91,24 @@ class Movie
      */
     public function update($id): ?array
     {
-        $sql = "SELECT id, name, country, info, year, created_at, updated_at 
-                FROM movies 
+        $sql = "SELECT id, name, country, info, year, created_at, updated_at
+                FROM movies
                 WHERE id = :id";
-        
+
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
         $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
         // var_dump($resourceId);
-        if(!empty($resourceId)){
-            $updatedObj = $this->mockerUpdate();            
-            
+        if (!empty($resourceId)) {
+            $updatedObj = $this->mockerUpdate();
+
             list('name' => $name, 'country' => $country, 'info' => $info, 'year' => $year, 'updated_at' => $updated_at
                  ) = $updatedObj;
 
-            
-            $sql = "UPDATE movies 
+
+            $sql = "UPDATE movies
                     SET name = :name,
                         country = :country,
                         info = :info,
@@ -130,6 +130,7 @@ class Movie
                 'id' => $id,
             ];
         }
+
         return null;
     }
 
@@ -141,16 +142,16 @@ class Movie
     public function delete($id): ?array
     {
         $sql = "SELECT id, name, country, info, year, created_at, updated_at
-                FROM movies 
+                FROM movies
                 WHERE id = :id";
-                
+
         $stmt = $this->database->prepare($sql);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
 
-        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);        
-        if(!empty($resourceId)){
-            $sql = "DELETE FROM movies 
+        $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!empty($resourceId)) {
+            $sql = "DELETE FROM movies
                     WHERE id= :id
                     ";
 
@@ -164,6 +165,7 @@ class Movie
                 'updated' => [$resourceId]
             ];
         }
+
         // Not found
         return null;
     }
@@ -178,7 +180,7 @@ class Movie
                 FROM movies
                 ORDER BY id DESC
                 LIMIT 1";
-                
+
         $stmt = $this->database->prepare($sql);
 
         $stmt->execute();
@@ -193,7 +195,7 @@ class Movie
      */
     public function mocker(): array
     {
-        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia'));
 
         return [
             'name' => 'Movie Dummy name',
@@ -209,8 +211,8 @@ class Movie
      * @return array
      */
     public function mockerUpdate(): array
-    {        
-        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia')); 
+    {
+        $date = new \DateTime("now", new \DateTimeZone('Europe/Sofia'));
 
         return [
             'name' => 'new X User Dummy first name',

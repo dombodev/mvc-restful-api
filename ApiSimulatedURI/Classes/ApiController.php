@@ -1,4 +1,5 @@
 <?php
+
 // Custom ini settings
 declare(strict_types=1);
 
@@ -46,7 +47,7 @@ class ApiController
      * @param bool $ajax
      * @return mixed
      */
-    public function processRequest(array $requestData, bool $ajax=false)
+    public function processRequest(array $requestData, bool $ajax = false)
     {
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
@@ -58,22 +59,24 @@ class ApiController
         if (is_null($authenticated) && $ajax === false) {
             return $this->failedAuthentication('The request is not authenticated');
         }
+
         if ($authenticated === false && $ajax === false) {
             return $this->failedAuthentication('The credentials are not valid');
         }
+
         if ($authenticated === -1 && $ajax === false) {
             return $this->failedAuthentication('The token has expired, please logout/login again');
         }
 
         // Dynamic home page table data loading via ajax
-        if($ajax){
+        if ($ajax) {
             $result = $this->getAjaxData($requestData);
             return json_encode([
                 'responseData' => $result
             ]);
         }
 
-        ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API
+        # Process the HTTP request, routing, querying when index.php is hit - as a Front Controller of the API
         switch ($requestData['method']) {
             case 'GET':
                 //  return  file_get_contents('php://input'); exit;
@@ -93,6 +96,7 @@ class ApiController
                         break;
                     }
                 }
+
                 // Got request ID
                 switch ($requestData['resource']) {
                     case 'users':
@@ -110,6 +114,8 @@ class ApiController
                         return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
                     break;
                 }
+                break;
+
             case 'POST':
                 if (is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
@@ -129,6 +135,7 @@ class ApiController
                 }
                 return $this->failedPostResponse($requestData['resource'], 'Invalid POST request');
                 break;
+
             case 'PUT':
                 if (!is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
@@ -150,6 +157,7 @@ class ApiController
                 }
                 return $this->invalidPutResponse($requestData['resource'], 'Invalid PUT request');
                 break;
+
             case 'DELETE':
                 if (!is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
@@ -173,6 +181,7 @@ class ApiController
                 }
                 return $this->invalidDeleteRequest($requestData['resource'], 'Invalid DELETE request');
             break;
+
             default:
                 return $this->invalidRequestType();
             break;
@@ -336,5 +345,4 @@ class ApiController
             'error' => $message,
         ]);
     }
-
 }
