@@ -1,10 +1,15 @@
 <?php
-//TODO:  Bring into the env file
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
 
-// Autoloader for our classes/namespaces
-require('../config/autoloader.php');
+session_start();
 
-// Set the header response type
-header('Content-Type: application/json; charset=utf-8');
+require __DIR__ . '/../vendor/autoload.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../');
+$dotenv->load();
+
+// Dev environment error reporting
+if ($_ENV['APP_ENV'] === 'DEV') {
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
+    error_reporting(E_ALL);
+}

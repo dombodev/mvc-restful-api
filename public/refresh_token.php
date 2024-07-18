@@ -1,10 +1,8 @@
 <?php
-require (__DIR__.'/../config/autoloader.php');
 
-// Required | Included
+require (__DIR__.'/../config/bootstrap.php');
+
 use Classes\Login;
-
-session_start(); // session start
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(401);
@@ -16,12 +14,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $login = new Login();
 
 // Normalize the post params
-list('jwt_token_refresh' => $JWTRefreshToken,
-'id' => $id,
-'email' => $email
+list(
+    'jwt_token_refresh' => $JWTRefreshToken,
+    'id' => $id,
+    'email' => $email
 ) = $_POST['userSession'];
 
-$JWTRefreshTokenStatus = $login->getJWC()->decode($JWTRefreshToken); 
+$JWTRefreshTokenStatus = $login->getJWC()->decode($JWTRefreshToken);
 
 // Check refresh token validity
 if ($JWTRefreshTokenStatus === 'Signature mismatch') {
@@ -41,7 +40,7 @@ if ($JWTRefreshTokenStatus === 'Signature expired') {
 }
 
 // Refresh token is valid & not expired => generate a new access-token
-$JWToken = $login->generateUserJWT($_POST['userSession']);  // 2 
+$JWToken = $login->generateUserJWT($_POST['userSession']);  // 2
 
 // Update the session
 if ($id == $_SESSION['user']['id']) {

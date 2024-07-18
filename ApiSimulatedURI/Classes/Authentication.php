@@ -1,31 +1,25 @@
 <?php
-// Custom ini settiongs
 declare(strict_types=1);
 
 namespace ApiSimulatedURI\Classes;
 
-// Uses Class|Namespace
 use ApiSimulatedURI\Classes\Database;
 use ApiSimulatedURI\Classes\JWTCodec;
-use Classes\Environment;
 use Classes\Login;
+
 class Authentication
 {
     private Database $database;
-    private Environment $environment;
     private Login $login;
     private JWTCodec $jwtCodec;
 
     public function __construct()
     {
-        $this->environment = new Environment();
-        $env = $this->environment->getEnvAsArray();
-
-        $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USER'], $env['DB_PASSWORD']);
+        $this->database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
 
         $this->login = new Login();
 
-        $this->jwtCodec = new JWTCodec($env['SECRET_KEY']);
+        $this->jwtCodec = new JWTCodec($_ENV['SECRET_KEY']);
     }
 
     /**
