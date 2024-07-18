@@ -6,7 +6,7 @@ namespace ApiSimulatedURI\Classes;
 
 // Uses Class|Namespace
 use ApiSimulatedURI\Classes\Database;
-use Classes\Environment;
+// use Classes\Environment;
 use ApiSimulatedURI\Classes\Authentication;
 use ApiSimulatedURI\Models\User;
 use ApiSimulatedURI\Models\Movie;
@@ -14,17 +14,14 @@ use ApiSimulatedURI\Models\Movie;
 class ApiController
 {
     private Database $database;
-    private Environment $environment;
+    // private Environment $environment;
     private User $user;
     private Movie $movie;
     private Authentication $authentication;
 
     public function __construct(Authentication $authentication)
     {
-        $this->environment = new Environment();
-        $env = $this->environment->getEnvAsArray();
-
-        $this->database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USER'], $env['DB_PASSWORD']);
+        $this->database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
 
         $this->user = new User($this->database);
         $this->movie = new Movie($this->database);
@@ -53,22 +50,19 @@ class ApiController
     {
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
-    // return json_encode([
-    // 'records'   => $authenticated
-    // ]);
+        // return json_encode([
+        // 'records'   => $authenticated
+        // ]);
 
         // Allow ajax request to make GET request for the data unauthenticated !
         if (is_null($authenticated) && $ajax === false) {
             return $this->failedAuthentication('The request is not authenticated');
-            exit();
         }
         if ($authenticated === false && $ajax === false) {
             return $this->failedAuthentication('The credentials are not valid');
-            exit();
         }
         if ($authenticated === -1 && $ajax === false) {
             return $this->failedAuthentication('The token has expired, please logout/login again');
-            exit();
         }
 
         // Dynamic home page table data loading via ajax
@@ -77,7 +71,6 @@ class ApiController
             return json_encode([
                 'responseData' => $result
             ]);
-            exit;
         }
 
         ### Process the HTTP request, routing, querying will goes here when APIURL index.php is hit - as a Front Controller of the API

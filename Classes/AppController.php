@@ -1,18 +1,17 @@
 <?php
 namespace Classes;
 
-// Uses Class|Namespace 
 use Classes\View;
 use Classes\Request;
 use ApiSimulatedURI\Classes\Validator;
 
-session_start(); // session
+// session_start(); // session
 class AppController
 {
-    private View $view;    
+    private View $view;
     private Request $request;
     public function __construct()
-    {   
+    {
         $this->view = new View();
         $this->request = new Request();
 
@@ -22,29 +21,29 @@ class AppController
     /**
      * Handle the incoming form request and processing it to the API
      * @param string $uri
-     * @return 
+     * @return
      */
 
     public function handleRequest()
     {
         if ( $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit']) && $_POST['submit'] == 'submit') {
             // Validate the form before sending to the API
-            $validatedForm = Validator::validateForm($_POST);            
+            $validatedForm = Validator::validateForm($_POST);
             if( $validatedForm === null){
                 echo $this->view->render('error');
                 exit();
             }
 
-            ### API request to ApiSimulatedURI/indeex, via the Request object => then use the ApiController for routing ? 
+            ### API request to ApiSimulatedURI/indeex, via the Request object => then use the ApiController for routing ?
             $apiResponse = $this->request->execute($validatedForm);
 
             // Render the view with the response data
-            $this->view->render('response', 
+            $this->view->render('response',
                 json_decode($apiResponse, true)
             );
         }else{
             echo $this->view->render('home');
-        }        
+        }
     }
 
 }

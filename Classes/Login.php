@@ -1,10 +1,9 @@
 <?php
+
 namespace Classes;
 
-// Uses Class|Namespace
 use ApiSimulatedURI\Classes\Database;
 use ApiSimulatedURI\Classes\JWTCodec;
-use Classes\Environment;
 use Classes\Traits\SessionHandlerTrait;
 class Login
 {
@@ -22,13 +21,10 @@ class Login
     private $jwtCodec;
     public function __construct($id=null)
     {
-        $environment = new Environment();
-        $env = $environment->getEnvAsArray();
-
-        $database = new Database($env['DB_HOST'], $env['DB_DATABASE'], $env['DB_USER'], $env['DB_PASSWORD']);
+        $database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
         $this->databaseConnection = $database->getConnection();
 
-        $this->jwtCodec = new JWTCodec($env['SECRET_KEY']);
+        $this->jwtCodec = new JWTCodec($_ENV['SECRET_KEY']);
 
         // if (!is_null($id)) {
 
@@ -86,7 +82,6 @@ class Login
                     // Bad token
                      if ($JWTRefreshToken === -1) {
                         return -1;
-                        exit();
                     }
 
                     if ($JWTRefreshToken === false) {
@@ -341,7 +336,7 @@ class Login
 
     /**
      * Work with the JWCodec directly or refactor the refresh token methods
-     * @return JWCodec
+     * @return JWTCodec
      */
     public function getJWC(): JWTCodec
     {

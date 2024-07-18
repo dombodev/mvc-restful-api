@@ -7,7 +7,7 @@ class Request
     {
         // Normalize the parameters
         list('rest_form_method' => $method,
-             'rest_form_resource' => $resource, 
+             'rest_form_resource' => $resource,
              'rest_form_resource_id' => $resourceID,
              'api_key' => $apiKey,
              'email' => $email,
@@ -36,21 +36,20 @@ class Request
         // var_dump($parameters);
         $curlHandle = curl_init();
 
-        //NOTE: Base dir path to our API. Setted up apache server .htaccess to funnel the requests into index.php | $path
-        $apiUrl = 'http://training.local/api2/ApiSimulatedURI/';
+        $apiUrl = $_ENV['API_URI'];
 
         // Add the {$resource} to the uri
-        $apiUrl .= $parameters['resource'].'/'; 
+        $apiUrl .= $parameters['resource'] . '/';
 
         // Add the {$id} to the uri
         if($parameters['id'] != null){
             $apiUrl .= $parameters['id'];
         }
-        
+
         // optional cURL header to send with our request
         $headers = array(
             "Accept: application/json",
-            // #1 Http X Key 
+            // #1 Http X Key
             // "X-API-KEY: ".$parameters['api_key'],
             // "X-USER-EMAIL: ".$parameters['email'],
 
@@ -97,7 +96,7 @@ class Request
         // print_r(curl_getinfo($curlHandle));
         curl_close($curlHandle); // close the curl handle
         // var_dump($responseHeaders, $statusCode);exit;
-        
+
         // $result = json_decode($result);
         // var_dump($result);
         return $result;

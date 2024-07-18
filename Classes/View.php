@@ -1,19 +1,14 @@
 <?php
+
 namespace Classes;
 
-use Classes\Environment;
 class View
 {
     private string $viewDirectory;
 
-    private Environment $environment;
-
     public function __construct()
     {
-        $this->environment = new Environment();
-        $env = $this->environment->getEnvAsArray();
-        // $this->viewDirectory = $_SERVER["DOCUMENT_ROOT"].'/api2/views/'; // adjust accordingly yo server configuration
-        $this->viewDirectory = $env['VIEWS_ROOT_DIR']; // adjust accordingly yo server configuration
+        $this->viewDirectory = $_ENV['VIEWS_ROOT_DIR']; // adjust accordingly yo server configuration
     }
 
     /**
