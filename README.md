@@ -69,11 +69,11 @@ Here are the available API endpoints:
 - /project_folder/ApiSimulatedURI/movies/{$id} - PUT - Update movie resource with dummy data, by $id
 - /project_folder/ApiSimulatedURI/movies/{$id} - DELETE - Delete movie resource with, by $id
 
-![Image](./screenshots/api2_1.png)
-![Image](./screenshots/api2_2.png)
-![Image](./screenshots/api2_3.png)
-![Image](./screenshots/api2_4.png)
-![Image](./screenshots/api2_5.png)
-![Image](./screenshots/api2_6.png)
-![Image](./screenshots/api2_7.png)
+![Image](./public/images/screenshots/api2_1.png)
+![Image](./public/images/screenshots/api2_2.png)
+![Image](./public/images/screenshots/api2_3.png)
+![Image](./public/images/screenshots/api2_4.png)
+![Image](./public/images/screenshots/api2_5.png)
+![Image](./public/images/screenshots/api2_6.png)
+![Image](./public/images/screenshots/api2_7.png)
 

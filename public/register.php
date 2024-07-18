@@ -4,13 +4,13 @@ require_once __DIR__.'/../config/autoloader.php';
 
 session_start(); // session
 
-// Uses Class|Namespace 
+// Uses Class|Namespace
 use Classes\Login;
 
 // Handle the registration form
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $login = new Login();
-    
+
     $userStatus = $login->checkUser();
 
     if ($userStatus === null) {
@@ -20,7 +20,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             header("Location: logout.php"); // require to login to initialize the session and populate with the user data
             exit();
         }
-        // echo "Saving to db failed"; 
+        // echo "Saving to db failed";
         header('Location: register.php?db_error');
         exit();
     }
@@ -29,8 +29,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         header('Location: register.php?wrong_notvalid_credentials');
         exit();
     }
-    
-    // Registered & validated 
+
+    // Registered & validated
 }
 
 ?>
@@ -41,13 +41,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/x-icon" href="../assets/images/api.png">
+    <link rel="icon" type="image/x-icon" href="../public/images/api.png">
 	<title>Login | Register</title>
     <!-- <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet"> -->
-	<link rel="stylesheet" type="text/css" href="../assets/css/register.css">
+	<link rel="stylesheet" type="text/css" href="../public/css/register.css">
 </head>
 <body>
-    <div class="main">         
+    <div class="main">
         <h2><a href="index.php" class="home">Home</a></h2>
         <input type="checkbox" id="chk" aria-hidden="true">
         <div class="signup">
@@ -73,5 +73,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </html>
 </body>
 </html>
-        
-        
+

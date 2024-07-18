@@ -338,7 +338,9 @@ class ApiController
         http_response_code(401);
         return json_encode([
             'status_code' => http_response_code(),
-            'error' => $message
+            'request' => 'Unknown',
+            'resource' => 'Unknown',
+            'error' => $message,
         ]);
     }
 
