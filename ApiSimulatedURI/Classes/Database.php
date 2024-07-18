@@ -1,4 +1,5 @@
 <?php
+
 namespace ApiSimulatedURI\Classes;
 
 class Database
@@ -9,13 +10,12 @@ class Database
     private $password;
     private ?\PDO $connection = null;
 
-    // Using the constructor property promotion 8.0 and above 
     public function __construct(
         $host,
         $database,
         $user,
         $password
-    ){
+    ) {
         $this->host = $host;
         $this->database = $database;
         $this->user = $user;
@@ -24,15 +24,16 @@ class Database
 
     public function getConnection(): ?\PDO
     {
-        if( $this->connection === null ){
+        if ($this->connection === null) {
             $dsn = "mysql:host={$this->host};dbname={$this->database};charset=utf8";
-    
+
             $this->connection = new \PDO($dsn, $this->user, $this->password, [
                 \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
                 \PDO::ATTR_EMULATE_PREPARES => false,
                 \PDO::ATTR_STRINGIFY_FETCHES => false
             ]);
         }
+
         return $this->connection;
     }
 
@@ -45,10 +46,7 @@ class Database
     {
         $stmt = $this->getConnection()->query($sql);
         $stmt->execute();
-        
+
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
-
-
 }
-

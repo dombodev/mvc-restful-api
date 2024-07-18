@@ -1,9 +1,10 @@
 <?php
+
 // Custom ini settings
 declare(strict_types=1);
 
 // Required | Included
-require(__DIR__.'/../config/bootstrap.php');
+require(__DIR__ . '/../config/bootstrap.php');
 
 // header('Content-Type: application/json; charset=utf-8');
 

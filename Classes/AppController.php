@@ -1,4 +1,5 @@
 <?php
+
 namespace Classes;
 
 use Classes\View;
@@ -26,24 +27,24 @@ class AppController
 
     public function handleRequest()
     {
-        if ( $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit']) && $_POST['submit'] == 'submit') {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit']) && $_POST['submit'] == 'submit') {
             // Validate the form before sending to the API
             $validatedForm = Validator::validateForm($_POST);
-            if( $validatedForm === null){
+            if ($validatedForm === null) {
                 echo $this->view->render('error');
                 exit();
             }
 
-            ### API request to ApiSimulatedURI/indeex, via the Request object => then use the ApiController for routing ?
+            ### API request to ApiSimulatedURI/index, {Request object} => then use the ApiController for routing
             $apiResponse = $this->request->execute($validatedForm);
 
             // Render the view with the response data
-            $this->view->render('response',
+            $this->view->render(
+                'response',
                 json_decode($apiResponse, true)
             );
-        }else{
+        } else {
             echo $this->view->render('home');
         }
     }
-
 }

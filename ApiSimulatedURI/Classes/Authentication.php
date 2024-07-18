@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace ApiSimulatedURI\Classes;
@@ -28,7 +29,7 @@ class Authentication
      */
     public function authHttpRequest(): ?bool
     {
-        if ( !isset($_SERVER['HTTP_X_API_KEY']) || !isset($_SERVER['HTTP_X_USER_EMAIL']) ) {
+        if (!isset($_SERVER['HTTP_X_API_KEY']) || !isset($_SERVER['HTTP_X_USER_EMAIL'])) {
             return null;
         }
 
@@ -95,6 +96,7 @@ class Authentication
             if ($decodedJWToken === 'Signature mismatch') {
                 return false;
             }
+
             if ($decodedJWToken === 'Signature expired') {
                 return (int) -1;
             }
@@ -105,6 +107,4 @@ class Authentication
             return null;
         }
     }
-
 }
-

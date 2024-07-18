@@ -16,29 +16,27 @@ class View
      * @param string $view, @param array $args
      * @return mixed View template
      */
-    public function render(string $view, array $data=[])
+    public function render(string $view, array $data = [])
     {
         switch ($view) {
             case 'home':
-                require($this->viewDirectory.'header.php');
-                require($this->viewDirectory.'content.php');
-                require($this->viewDirectory.'footer.php');
+                require($this->viewDirectory . 'header.php');
+                require($this->viewDirectory . 'content.php');
+                require($this->viewDirectory . 'footer.html');
                 break;
             case 'response':
-                require($this->viewDirectory.'/response/header.php');
-                require($this->viewDirectory.'/response/response.php');
-                require($this->viewDirectory.'/response/footer.php');
+                require($this->viewDirectory . '/response/header.html');
+                require($this->viewDirectory . '/response/response.html');
+                require($this->viewDirectory . '/response/footer.html');
                 break;
             case 'error':
-                require($this->viewDirectory.'/error/header.php');
-                require($this->viewDirectory.'/error/error.php');
-                require($this->viewDirectory.'/error/footer.php');
+                require($this->viewDirectory . '/error/header.html');
+                require($this->viewDirectory . '/error/error.html');
+                require($this->viewDirectory . '/error/footer.html');
                 break;
-            default :
+            default:
                 http_response_code(204);
-            break;
+                break;
         }
     }
 }
-
-

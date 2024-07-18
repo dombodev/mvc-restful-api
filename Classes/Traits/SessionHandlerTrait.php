@@ -1,4 +1,5 @@
 <?php
+
 namespace Classes\Traits;
 
 /**
@@ -40,7 +41,8 @@ trait SessionHandlerTrait
      */
     public function checkUserSession($user): array|bool
     {
-        if ( !isset($_SESSION['user']) &&
+        if (
+            !isset($_SESSION['user']) &&
             $_SESSION['user']['id'] != $user['id']
         ) {
             return false;
