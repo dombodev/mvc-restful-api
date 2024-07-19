@@ -10,17 +10,9 @@ class Login
 {
     use SessionHandlerTrait;
 
-    private int $id;
-    private $username;
-    private $email;
-    private $password;
-    private $apiKey;
-    private $created_at;
-    private $database;
-    private $environment;
-    private $databaseConnection;
-    private $jwtCodec;
-    public function __construct($id = null)
+    private \PDO $databaseConnection;
+    private JWTCodec $jwtCodec;
+    public function __construct()
     {
         $database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
         $this->databaseConnection = $database->getConnection();
@@ -34,9 +26,11 @@ class Login
 
     /**
      * Get login user based on api_token and email
+     * @param string $apiToken
+     * @param string $email
      * @return int
      */
-    public function apiTokenCompare($apiToken, $email): int
+    public function apiTokenCompare(string $apiToken, string $email): int
     {
         $sql = "SELECT id FROM login
                 WHERE api_key=:api_key
@@ -108,7 +102,8 @@ class Login
 
     /**
      * Check if email is registered
-     * @return array|null|false
+     * @param string $email
+     * @return array<mixed>|null|false
      */
     public function checkEmail(string $email): array|null|false
     {
@@ -177,10 +172,10 @@ class Login
 
     /**
      * Create a new Bearer token for the current user
-     * @param array $registeredUser
-     * @return array
+     * @param array<mixed> $registeredUser
+     * @return array<mixed>
      */
-    private function createBearerToken($registeredUser): array
+    private function createBearerToken(array $registeredUser): array
     {
         $tokenPayload = [
             'id' => $registeredUser['id'],
@@ -197,10 +192,12 @@ class Login
 
     /**
      * Update login user jwt_refresh_token based on the id
-     * @param string $id, @param string $JWTokenRefresh
-     * @return ?bool
+     * @param int $id
+     * @param string $JWTokenRefresh
+     * @return bool
+     * @throws \Exception
      */
-    private function updateJWT(string $id, string $JWTokenRefresh): ?bool
+    private function updateJWT(int $id, string $JWTokenRefresh): bool
     {
         $sql = "UPDATE login
                 SET jwt_token_refresh=:jwt_token_refresh
@@ -217,9 +214,10 @@ class Login
 
     /**
      * Get last record id from the login table
-     * @return ?array
+     * @return array{id: int}[]
+     * @throws \Exception
      */
-    private function getLastRow(): ?array
+    private function getLastRow(): array
     {
         $sql = "SELECT id
                 FROM login
@@ -235,15 +233,15 @@ class Login
 
     /**
      * Generate the JWT token for registered user
-     * @param array $user
-     * @return  array ['jwt_token', 'jwt_token_expire']
+     * @param array<mixed> $user
+     * @return array{jwt_token: string, jwt_token_expire: int}
      */
     public function generateUserJWT(array $user): array
     {
         $JWTokenPayload = [
             'sub' => $user['id'],
             'email' => $user['email'],
-            'exp' => time() + 120
+            'exp' => time() + 300
         ];
 
         // JWT Token and exp timestamp
@@ -255,7 +253,7 @@ class Login
 
     /**
      * Generate the JWT refresh token for registered user
-     * @param array $user
+     * @param array<mixed> $user
      * @return string
      */
     public function generateUserJWTRefresh(array $user): string
@@ -274,9 +272,10 @@ class Login
     /**
      * Get login user based on id
      * @param string $id
-     * @return ?array
+     * @return array{id: int, email: string, jwt_token_refresh: string}
+     * @throws \Exception
      */
-    public function getUser(string $id): ?array
+    public function getUser(string $id): array
     {
         $sql = "SELECT id, email, jwt_token_refresh
                 FROM login
@@ -293,10 +292,11 @@ class Login
 
     /**
      * Check the user refresh token status
-     * @param array $registeredUser, @param bool $regenarate - whether to regenerate the refresh token
-     * @return bool|array|int
+     * @param array<mixed> $registeredUser
+     * @param bool $regenerate, whether to regenerate the refresh token
+     * @return array<mixed>bool|int
      */
-    public function checkRefreshToken(array $registeredUser, $regenerate = null): bool|array|int
+    public function checkRefreshToken(array $registeredUser, bool $regenerate = false): array|bool|int
     {
         $registeredUserRefreshToken = $this->jwtCodec->decode($registeredUser['jwt_token_refresh']);
 
@@ -319,9 +319,12 @@ class Login
     }
 
     /**
-     *
+     * Get login user based on id
+     * @param int $id
+     * @return array{id: int, email: string, jwt_token_refresh: string}
+     * @throws \Exception
      */
-    public function get(int $id)
+    public function get(int $id): array
     {
         $sql = "SELECT id, email, jwt_token_refresh
                 FROM login

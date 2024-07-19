@@ -43,7 +43,7 @@ class ApiController
 
     /**
      * Process the form resource change request, and return the json encoded (array) response from the API Database
-     * @param array $requestData
+     * @param array<mixed> $requestData
      * @param bool $ajax
      * @return mixed
      */
@@ -51,9 +51,14 @@ class ApiController
     {
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
+
         // return json_encode([
-        // 'records'   => $authenticated
+        //     'authenticated'   => $authenticated,
+        //     'ajax'      => $ajax,
+        //     'requestData'   => $requestData
         // ]);
+        // var_dump($requestData, $authenticated, $ajax);
+        // die;
 
         // Allow ajax request to make GET request for the data unauthenticated !
         if (is_null($authenticated) && $ajax === false) {
@@ -86,14 +91,11 @@ class ApiController
                         case 'users':
                             $users = $this->user->getAll();
                             return $this->successfullGetResponse($requestData['resource'], $users);
-                        break;
                         case 'movies':
                             $movies = $this->movie->getAll();
                             return $this->successfullGetResponse($requestData['resource'], $movies);
-                        break;
                         default:
                             return $this->failedGetResponse($requestData['resource'], 'Resource not found');
-                        break;
                     }
                 }
 
@@ -105,39 +107,35 @@ class ApiController
                             return $this->successfullGetResponse($requestData['resource'], $user);
                         }
                         return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
-                    break;
                     case 'movies':
                         $movie = $this->movie->getByID($requestData['id']);
                         if (!empty($movie)) {
                             return $this->successfullGetResponse($requestData['resource'], $movie);
                         }
                         return $this->failedGetResponse($requestData['resource'], 'Resource id not found');
-                    break;
+                    default:
+                        return $this->failedGetResponse($requestData['resource'], 'Resource not found');
                 }
-                break;
 
             case 'POST':
-                if (is_null($requestData['id'])) {
+                if (isset($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':
                             $userMocker = $this->user->mocker();
                             $result = $this->user->save($userMocker);
 
                             return $this->successfulPostResponse($requestData['resource'], $result);
-                        break;
                         case 'movies':
                             $movieMocker = $this->movie->mocker();
                             $result = $this->movie->save($movieMocker);
 
                             return $this->successfulPostResponse($requestData['resource'], $result);
-                        break;
                     }
                 }
                 return $this->failedPostResponse($requestData['resource'], 'Invalid POST request');
-                break;
 
             case 'PUT':
-                if (!is_null($requestData['id'])) {
+                if (!isset($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':
                             $result = $this->user->update($requestData['id']);
@@ -145,21 +143,18 @@ class ApiController
                                 return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
                             }
                             return $this->successfulPutResponse($requestData['resource'], $result);
-                        break;
                         case 'movies':
                             $result = $this->movie->update($requestData['id']);
                             if (!$result) {
                                 return $this->failedPutResponse($requestData['resource'], 'Resource id not found');
                             }
                             return $this->successfulPutResponse($requestData['resource'], $result);
-                        break;
                     }
                 }
                 return $this->invalidPutResponse($requestData['resource'], 'Invalid PUT request');
-                break;
 
             case 'DELETE':
-                if (!is_null($requestData['id'])) {
+                if (!isset($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':
                             $result = $this->user->delete($requestData['id']);
@@ -168,7 +163,6 @@ class ApiController
                                 return $this->failedDeleteResponse($requestData['resource'], 'Resource id not found');
                             }
                             return $this->successfulDeleteResponse($requestData['resource'], $result);
-                        break;
                         case 'movies':
                             $result = $this->movie->delete($requestData['id']);
 
@@ -176,47 +170,44 @@ class ApiController
                                 return $this->failedDeleteResponse($requestData['resource'], 'Resource id not found');
                             }
                             return $this->successfulDeleteResponse($requestData['resource'], $result);
-                        break;
                     }
                 }
                 return $this->invalidDeleteRequest($requestData['resource'], 'Invalid DELETE request');
-            break;
 
             default:
                 return $this->invalidRequestType();
-            break;
         }
     }
 
     /**
      * Return the collection of $resource data for the form index page
-     * @param array $requestData - input data for the form index page
-     * @return ?array
+     * @param array<mixed> $requestData - input data for the form index page
+     * @return ?array<mixed>
      */
-    protected function getAjaxData($requestData): ?array
+    protected function getAjaxData(array $requestData): ?array
     {
         switch ($requestData['ajax_rest_form_resource']) {
             case 'users':
                 $users = $this->user->getAll();
                 return $users;
-            break;
             case 'movies':
                 $movie = $this->movie->getAll();
                 return $movie;
-            break;
             default:
                 return [
                     'error' => "Invalid data requested"
                 ];
-            break;
         }
     }
 
     /**
      * Self explanatory returns for the different types of requests
+     * @param string $resource
+     * @param array<mixed> $data
+     * @return string JSON
      *
      */
-    protected function successfullGetResponse($resource, $data)
+    protected function successfullGetResponse(string $resource, array $data): string
     {
         http_response_code(200);
         return json_encode([
@@ -227,7 +218,13 @@ class ApiController
         ]);
     }
 
-    protected function failedGetResponse($resource, $message)
+    /**
+     * Summary of failedGetResponse
+     * @param string $resource
+     * @param string $message
+     * @return string JSON
+     */
+    protected function failedGetResponse(string $resource, string $message): string
     {
         http_response_code(404);
         return json_encode([
@@ -238,7 +235,13 @@ class ApiController
         ]);
     }
 
-    protected function successfulPostResponse($resource, $data)
+    /**
+     * Summary of successfulPostResponse
+     * @param string $resource
+     * @param array<mixed> $data
+     * @return string JSON
+     */
+    protected function successfulPostResponse(string $resource, array $data): string
     {
         http_response_code(201);
         return json_encode([
@@ -250,7 +253,12 @@ class ApiController
         ]);
     }
 
-    protected function failedPostResponse($resource, $message)
+    /**
+     * @param string $resource
+     * @param string $message
+     * @return string JSON
+     */
+    protected function failedPostResponse(string $resource, string $message): string
     {
         http_response_code(400);
         return json_encode([
@@ -261,7 +269,12 @@ class ApiController
         ]);
     }
 
-    protected function successfulPutResponse($resource, $data)
+    /**
+     * @param string $resource
+     * @param array<mixed> $data
+     * @return string JSON
+     */
+    protected function successfulPutResponse(string $resource, array $data): string
     {
         http_response_code(201);
         return json_encode([
@@ -273,7 +286,12 @@ class ApiController
         ]);
     }
 
-    protected function failedPutResponse($resource, $message)
+    /**
+     * @param string $resource
+     * @param string $message
+     * @return string JSON
+     */
+    protected function failedPutResponse(string $resource, string $message): string
     {
         http_response_code(404);
         return json_encode([
@@ -284,7 +302,12 @@ class ApiController
         ]);
     }
 
-    protected function invalidPutResponse($resource, $message)
+    /**
+     * @param string $resource
+     * @param string $message
+     * @return string JSON
+     */
+    protected function invalidPutResponse(string $resource, string $message): string
     {
         http_response_code(400);
         return json_encode([
@@ -295,7 +318,12 @@ class ApiController
         ]);
     }
 
-    protected function failedDeleteResponse($resource, $message)
+    /**
+     * @param string $resource
+     * @param string $message
+     * @return string JSON
+     */
+    protected function failedDeleteResponse(string $resource, string $message): string
     {
         http_response_code(404);
         return json_encode([
@@ -306,7 +334,12 @@ class ApiController
         ]);
     }
 
-    protected function successfulDeleteResponse($resource, $data)
+    /**
+     * @param string $resource
+     * @param array<mixed> $data
+     * @return string JSON
+     */
+    protected function successfulDeleteResponse(string $resource, array $data): string
     {
         http_response_code(200);
         return json_encode([
@@ -318,7 +351,13 @@ class ApiController
         ]);
     }
 
-    protected function invalidDeleteRequest($resource, $message)
+    /**
+     * Summary of invalidDeleteRequest
+     * @param string $resource
+     * @param string $message
+     * @return string JSON
+     */
+    protected function invalidDeleteRequest(string $resource, string $message): string
     {
         http_response_code(400);
         return json_encode([
@@ -329,13 +368,22 @@ class ApiController
         ]);
     }
 
-    protected function invalidRequestType()
+    /**
+     * Summary of invalidRequestType
+     * @return void
+     */
+    protected function invalidRequestType(): void
     {
         http_response_code(405);
         header('Allow: GET, POST, PUT, DELETE');
     }
 
-    protected function failedAuthentication($message)
+    /**
+     * Summary of failedAuthentication
+     * @param string $message
+     * @return string JSON
+     */
+    protected function failedAuthentication(string $message): string
     {
         http_response_code(401);
         return json_encode([

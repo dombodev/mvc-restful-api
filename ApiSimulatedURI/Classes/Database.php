@@ -4,17 +4,17 @@ namespace ApiSimulatedURI\Classes;
 
 class Database
 {
-    private $host;
-    private $database;
-    private $user;
-    private $password;
+    private string $host;
+    private string $database;
+    private string $user;
+    private string $password;
     private ?\PDO $connection = null;
 
     public function __construct(
-        $host,
-        $database,
-        $user,
-        $password
+        string $host,
+        string $database,
+        string $user,
+        string $password
     ) {
         $this->host = $host;
         $this->database = $database;
@@ -40,7 +40,7 @@ class Database
     /**
      * Perform PDO sql query
      * @param string $sql
-     * @return array|null
+     * @return array<mixed>|null
      */
     public function sqlQuery($sql): ?array
     {

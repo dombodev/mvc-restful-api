@@ -4,6 +4,12 @@ namespace ApiSimulatedURI\Classes;
 
 class Validator
 {
+    /**
+     * Validate the request form
+     * @param array<mixed> $request
+     * @return array<mixed>|null
+     * @throws \Exception
+    */
     public static function validateForm(array $request): ?array
     {
         unset($request['submit']);
@@ -79,8 +85,10 @@ class Validator
 
     /**
      * Check the CSRF token validity
+     * @param string $token
+     * @return bool|string
      */
-    public static function checkCSRFToken($token)
+    public static function checkCSRFToken($token): bool|string
     {
         if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
             return false;
