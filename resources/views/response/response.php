@@ -17,11 +17,11 @@
     <div class="face face1">
       <div class="content">
         <span class="stars"></span>
-        <p class="java">Request Status Code: <?php echo $data['status_code']; ?></p>
-        <p class="java">Resource: <?php echo ucfirst($data['resource']); ?></p>
-        <p class="java">Request type: <?php echo $data['request']; ?></p>
+        <p class="java">Request Status Code: <?php echo $data['status_code'] ?? 'N/A'; ?></p>
+        <p class="java">Resource: <?php echo ucfirst($data['resource']) ?? 'N/A'; ?></p>
+        <p class="java">Request type: <?php echo $data['request'] ?? 'N/A'; ?></p>
         <p class="java">Created/Updated ID:
-            <?php echo (isset($data['created']) ? $data['created'] : null) ?
+            <?php echo $data['created'] ??  null ?
              $data['updated'] :
              'N/A' ?>
         </p>
@@ -41,9 +41,7 @@
         if (isset($data['records'])) {
             foreach ($data['records'] as $index => $record) {
                 foreach ($record as $key => $value) {
-                    echo '
-                        <p class="python"><strong>' . $key . '</strong> : ' . $value . '</p>
-                        ';
+                    echo '<p class="python"><strong>' . $key . '</strong> : ' . $value . '</p>';
                 }
 
                   echo '<hr class="border border-danger border-3 opacity-50"/>';

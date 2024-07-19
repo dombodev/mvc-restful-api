@@ -4,8 +4,15 @@ namespace Classes;
 
 class Request
 {
-    public function execute(array $requestData)
+
+    /**
+     * Execute the request
+     * @param array<mixed> $requestData
+     * @return string|bool
+     */
+    public function execute(array $requestData): string|bool
     {
+        // var_dump($requestData);
         // Normalize the parameters
         list('rest_form_method' => $method,
              'rest_form_resource' => $resource,
@@ -26,19 +33,22 @@ class Request
 
         // Make the request to the api and return the response
         $result = self::makeCurlRequest($parameters);
+        // var_dump($result); die;
         return $result;
     }
 
     /**
      * Prepare the cURL object
+     * @param array<mixed> $parameters
+     * @return mixed
      */
-    private static function makeCurlRequest(array $parameters)
+    private static function makeCurlRequest(array $parameters): mixed
     {
         // var_dump($parameters);
         $curlHandle = curl_init();
 
         $apiUrl = $_ENV['API_URI'];
-
+        // var_dump($apiUrl, $parameters);
         // Add the {$resource} to the uri
         $apiUrl .= $parameters['resource'] . '/';
 
@@ -46,6 +56,7 @@ class Request
         if ($parameters['id'] != null) {
             $apiUrl .= $parameters['id'];
         }
+        // var_dump($apiUrl);
 
         // optional cURL header to send with our request
         $headers = array(
@@ -89,6 +100,7 @@ class Request
         ]);
 
         $result = curl_exec($curlHandle);
+        // var_dump($apiUrl, $headers, $parameters);
 
         // Get the response header http status code
         // $statusCode = curl_getinfo($curlHandle, CURLINFO_HTTP_CODE); // only status code

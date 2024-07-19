@@ -1,4 +1,4 @@
-$(document).ready(function () {   
+$(document).ready(function () {
     // Trigger counter function
     counter(user.jwt_token_expire);
 
@@ -6,13 +6,14 @@ $(document).ready(function () {
      * Return the current time in seconds, embed into DOM element
      * @param {string} session_jwt_token_expire passed from the login page on active session
      */
-    function counter(session_jwt_token_expire){
+    function counter(session_jwt_token_expire)
+    {
         var dateInMillisecs = Date.now();
         var currentTimeInSecs = Math.round(dateInMillisecs / 1000);
 
         // Keep track of time pased
         var remainingTimeInSecs = session_jwt_token_expire - currentTimeInSecs;
-        remainingTimeInSecs = remainingTimeInSecs < 0 ? 'expired (generate a new one)' : remainingTimeInSecs+'s';
+        remainingTimeInSecs = remainingTimeInSecs < 0 ? 'expired (generate a new one)' : remainingTimeInSecs + 's';
         console.log(remainingTimeInSecs);
 
         // Change the text for valid time
@@ -22,13 +23,13 @@ $(document).ready(function () {
         (session_jwt_token_expire - currentTimeInSecs) < 0 ? $("#refresh_token_button").css("display", "block") : $("#refresh_token_button").css("display", "none");
         (session_jwt_token_expire - currentTimeInSecs) < 0 ? $("#jwt_token_copy").css("display", "none") : $("#jwt_token_copy").css("display", "block");
 
-        setTimeout(function(){
+        setTimeout(function () {
             counter(session_jwt_token_expire)
         }, 1000);
     }
 
     // Copy jwt token string to clipboard
-    $("#jwt_token_copy").on('click', function(){
+    $("#jwt_token_copy").on('click', function () {
         var copyText = document.getElementById("jwt_token");
         var copyText = $("#jwt_token").text();
 
@@ -37,9 +38,9 @@ $(document).ready(function () {
         textArea.value = copyText;
         // Move textarea out of the viewport so it's not visible
         textArea.style.position = "absolute";
-        textArea.style.left = "-999999px";            
+        textArea.style.left = "-999999px";
         document.body.prepend(textArea);
-        textArea.select();        
+        textArea.select();
 
         try {
             document.execCommand('copy');
@@ -50,7 +51,7 @@ $(document).ready(function () {
         }
     });
 
-    $('#refresh_token_button').on('click', function(e) {
+    $('#refresh_token_button').on('click', function (e) {
         $.ajax({
             type: "POST",
             url: "http://training.local/api2/public/refresh_token.php",
@@ -63,16 +64,17 @@ $(document).ready(function () {
                     $('#jwt_token').text('There is an issue with your access token.');
                     return;
                 }
+
                 if (response.result === 'Signature expired') {
                     $('#jwt_token').text('Refresh token has expired - Logout/Login again');
                     return;
                 }
 
-                // Token ok, place the access token in the DOM + show the Refresh token button 
+                // Token ok, place the access token in the DOM + show the Refresh token button
                 $('#jwt_token').text(response.result);
                 $("#refresh_token_button").css("display", "block");
             },
-            error: function(response){
+            error: function (response) {
                 console.log(response);
             }
         });

@@ -1,6 +1,6 @@
 <?php
 
-require (__DIR__.'/../config/bootstrap.php');
+require(__DIR__ . '/../config/bootstrap.php');
 
 use Classes\Login;
 

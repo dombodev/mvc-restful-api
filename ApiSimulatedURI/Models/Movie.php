@@ -6,13 +6,7 @@ use ApiSimulatedURI\Classes\Database;
 
 class Movie
 {
-    private $name;
-    private $country;
-    private $info;
-    private $year;
-    private $created_at;
-    private $updated_at;
-    private $database;
+    private \PDO $database;
 
     public function __construct(Database $database)
     {
@@ -21,9 +15,9 @@ class Movie
 
      /**
      * Get all movies
-     * @return array
+     * @return array<mixed>|bool
      */
-    public function getAll(): ?array
+    public function getAll(): array|bool
     {
         $sql = "SELECT id, name, country, info, year, created_at, updated_at
                 FROM movies
@@ -38,9 +32,10 @@ class Movie
 
     /**
      * Get user by ID
-     * @return array
+     * @param int $id
+     * @return array<mixed>|bool
      */
-    public function getByID(int $id): ?array
+    public function getByID(int $id): array|bool
     {
         $sql = "SELECT id, name, country, info, year, created_at, updated_at
                 FROM movies
@@ -54,7 +49,12 @@ class Movie
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    public function save($movieMocker)
+    /**
+     * Summary of save
+     * @param array{name : string, country : string, info : string, year : string, created_at : \DateTime} $movieMocker
+     * @return array{created: int, last_record: array<mixed>|null}
+     */
+    public function save(array $movieMocker): array
     {
         $sql = "INSERT into movies
                  (name, country, info, year, created_at)
@@ -87,9 +87,9 @@ class Movie
     /**
      * Update row with mocker data
      * @param int $id
-     * @return array|null
+     * @return array<mixed>|null
      */
-    public function update($id): ?array
+    public function update(int $id): ?array
     {
         $sql = "SELECT id, name, country, info, year, created_at, updated_at
                 FROM movies
@@ -136,10 +136,10 @@ class Movie
 
     /**
      * Delete row
-     * @param string $id
-     * @return array|null
+     * @param int $id
+     * @return array<mixed>|null
      */
-    public function delete($id): ?array
+    public function delete(int $id): ?array
     {
         $sql = "SELECT id, name, country, info, year, created_at, updated_at
                 FROM movies
@@ -172,9 +172,10 @@ class Movie
 
     /**
      * Get the last record from movies table
-     * @return array|null
+     * @return array<mixed>
+     * @throws \Exception
      */
-    private function getLastRow(): ?array
+    private function getLastRow(): array
     {
         $sql = "SELECT id, name, country, info, year, created_at, updated_at
                 FROM movies
@@ -191,7 +192,7 @@ class Movie
 
     /**
      * Create mock data for new movie creation, used for POST/create requests
-     * @return array
+     * @return array{name: string, country: string, info: string, year: string, created_at: string}
      */
     public function mocker(): array
     {
@@ -208,7 +209,7 @@ class Movie
 
     /**
      * Return mock data, used with PUT/update requests
-     * @return array
+     * @return array{name: string, country: string, info: string, year: string, updated_at: string}
      */
     public function mockerUpdate(): array
     {
