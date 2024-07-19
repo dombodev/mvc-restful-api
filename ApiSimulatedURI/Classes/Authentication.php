@@ -4,20 +4,16 @@ declare(strict_types=1);
 
 namespace ApiSimulatedURI\Classes;
 
-// use ApiSimulatedURI\Classes\Database;
 use ApiSimulatedURI\Classes\JWTCodec;
 use Classes\Login;
 
 class Authentication
 {
-    // private Database $database;
     private Login $login;
     private JWTCodec $jwtCodec;
 
     public function __construct()
     {
-        // $this->database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
-
         $this->login = new Login();
 
         $this->jwtCodec = new JWTCodec($_ENV['SECRET_KEY']);
