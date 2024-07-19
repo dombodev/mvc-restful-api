@@ -4,4 +4,4 @@ phpstan.neon
 
 vendor/
 .git/
-
+.phpunit.cache
