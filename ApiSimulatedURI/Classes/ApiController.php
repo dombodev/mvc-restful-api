@@ -184,7 +184,7 @@ class ApiController
      * @param array<mixed> $requestData - input data for the form index page
      * @return ?array<mixed>
      */
-    protected function getAjaxData(array $requestData): ?array
+    public function getAjaxData(array $requestData): ?array
     {
         switch ($requestData['ajax_rest_form_resource']) {
             case 'users':
