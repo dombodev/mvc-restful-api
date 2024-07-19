@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace ApiSimulatedURI\Classes;
 
-use ApiSimulatedURI\Classes\Database;
+// use ApiSimulatedURI\Classes\Database;
 use ApiSimulatedURI\Classes\JWTCodec;
 use Classes\Login;
 
 class Authentication
 {
-    private Database $database;
+    // private Database $database;
     private Login $login;
     private JWTCodec $jwtCodec;
 
     public function __construct()
     {
-        $this->database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
+        // $this->database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
 
         $this->login = new Login();
 
@@ -79,9 +79,9 @@ class Authentication
 
      /**
      * Compare the Http Authorization via the jwt token decoder
-     * @return
+     * @return null|int|bool|array<mixed>
      */
-    public function authJWToken()
+    public function authJWToken(): null|int|bool|array
     {
         // Retrieve the Authorization header value
         $authorizationHeader = $_SERVER['HTTP_AUTHORIZATION'];

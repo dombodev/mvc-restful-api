@@ -21,11 +21,10 @@ class AppController
 
     /**
      * Handle the incoming form request and processing it to the API
-     * @param string $uri
-     * @return
+     * @return void
      */
 
-    public function handleRequest()
+    public function handleRequest(): void
     {
         if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit']) && $_POST['submit'] == 'submit') {
             // Validate the form before sending to the API

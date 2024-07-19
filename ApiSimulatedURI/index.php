@@ -23,6 +23,9 @@ if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQU
     $requestData['ajax_rest_form_resource'] = $_POST['ajax_rest_form_resource'];
 
     $responseData = $apiController->processRequest($requestData, $ajax = true);
+    // var_dump($responseData); die;
+    // header('Content-Type: application/json; charset=utf-8');
+
     echo $responseData;
     exit;
 }

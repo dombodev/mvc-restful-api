@@ -11,9 +11,9 @@ class JWTCodec
         $this->key = $key;
     }
 
-    /*
+    /**
     * Encode the 3 parts of the jwt {header.payload.signature} where signature is hashed header and payload
-    * @param array $payload - our custom payload data
+    * @param array<mixed> $payload - our custom payload data
     */
     public function encode(array $payload): string
     {
@@ -45,6 +45,8 @@ class JWTCodec
 
     /**
      * Decode the jwt token
+     * @param string $token
+     * @return array<mixed>|string
      */
     public function decode(string $token): array|string
     {

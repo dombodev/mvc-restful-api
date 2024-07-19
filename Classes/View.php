@@ -8,25 +8,26 @@ class View
 
     public function __construct()
     {
-        $this->viewDirectory = $_ENV['VIEWS_ROOT_DIR']; // adjust accordingly yo server configuration
+        $this->viewDirectory = $_ENV['VIEWS_ROOT_DIR'];
     }
 
     /**
      * Render a view
-     * @param string $view, @param array $args
-     * @return mixed View template
+     * @param string $view
+     * @param array<mixed> $data
+     * @return void View template
      */
-    public function render(string $view, array $data = [])
+    public function render(string $view, array $data = []): void
     {
         switch ($view) {
             case 'home':
-                require($this->viewDirectory . 'header.php');
+                require($this->viewDirectory . 'header.html');
                 require($this->viewDirectory . 'content.php');
                 require($this->viewDirectory . 'footer.html');
                 break;
             case 'response':
                 require($this->viewDirectory . '/response/header.html');
-                require($this->viewDirectory . '/response/response.html');
+                require($this->viewDirectory . '/response/response.php');
                 require($this->viewDirectory . '/response/footer.html');
                 break;
             case 'error':
