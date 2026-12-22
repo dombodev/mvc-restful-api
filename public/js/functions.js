@@ -14,7 +14,7 @@ function getAPIRequest(rest_form_resource)
     // TODO: handle the empty Resource <select>
     $.ajax({
         type: "POST",
-        url: "http://training.local/api2/ApiSimulatedURI/index.php",
+        url: "../ApiSimulatedURI/index.php",
         data: {"ajax_rest_form_resource": rest_form_resource},
         dataType: "json",
         success: function (response) {

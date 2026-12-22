@@ -2,39 +2,45 @@ name: mvc_rest_api
 
 services:
   api_php_apache:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     image: api_php_apache
     container_name: api_php_apache_container
     restart: unless-stopped
-    environment:
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
-      - MYSQL_USER=${MYSQL_USER}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
-      # - DB_CONNECTION=${DB_CONNECTION}
-      - DB_HOST=${DB_HOST}
-      - DB_PORT=${DB_PORT}
+    env_file: .env
     ports:
-      - 8008:80
+      - "${APP_PORT:-8008}:80"
+    # Only source folders are mounted: edits show on refresh, while vendor/
+    # stays the one installed in the image.
+    volumes:
+      - ./ApiSimulatedURI:/var/www/html/ApiSimulatedURI
+      - ./Classes:/var/www/html/Classes
+      - ./config:/var/www/html/config
+      - ./public:/var/www/html/public
+      - ./resources:/var/www/html/resources
+      - ./tests:/var/www/html/tests
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
     networks:
       - api_network
 
   mysql:
-    build:
-      context: ./_mysql
-      dockerfile: Dockerfile
+    build: ./_mysql
     container_name: api_mysql
     restart: unless-stopped
     environment:
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
-      - MYSQL_USER=${MYSQL_USER}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
-    # ports:
-    #   - 3306:3306
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    # Over TCP on purpose: the temporary server that imports the seed only
+    # listens on a socket, so this passes once the import is finished.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 60s
     volumes:
       - api_mysql:/var/lib/mysql
     networks:

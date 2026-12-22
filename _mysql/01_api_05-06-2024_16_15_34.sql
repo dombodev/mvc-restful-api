@@ -31,7 +31,7 @@ CREATE TABLE `login` (
   `jwt_token_refresh` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `created_at` datetime DEFAULT NULL COMMENT 'Created Time',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=55 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -40,7 +40,7 @@ CREATE TABLE `login` (
 
 LOCK TABLES `login` WRITE;
 /*!40000 ALTER TABLE `login` DISABLE KEYS */;
-INSERT INTO `login` VALUES (1,'admin@api.com',NULL,'$2y$10$XfuCK0WnjrSsJDPzpiy43OL6DKIFJ/Nk7VWdhz6BD/XBZ2qJdLb1W','7740e2647c1622a2a8a3075d60e6ae8b',NULL,'2023-05-10 15:16:43'),(21,'admin','admin@gmail.com','$2y$10$1oFA1u.hhKlGruYxiezaWOewKYejcsqajJNB9S6I16vlVoPeBBUn.','00950affd4856da488e4e65c998d3b9a','eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjIxLCJleHAiOjE2OTU5Njc4MDd9.RswWk0yojL92id_wQk7UESj0kN6Obd4pMw3CfYWrDeI','2023-05-11 10:49:39'),(22,'test','test@gmail.com','$2y$10$mg1t5DA3PA9fvuHrgZmdteamoI.bCu1lOkt65Va0kkVFh4H6ime/q','744c75a6d6cd825b50beb13fcb31b1bc',NULL,'2023-05-11 11:06:26'),(28,'admin2','admin2@gmail.com','$2y$10$eL73yzzpz1MpmJx5rR94fOSg1tR17DCNAO20OtZz4NuN0/6myKnlO','da91b7375910d73dd37428bfe57344fe',NULL,'2023-05-15 14:49:05'),(31,'admin3','admin3@gmail.com','$2y$10$1oFA1u.hhKlGruYxiezaWOewKYejcsqajJNB9S6I16vlVoPeBBUn.','34b70fe4b20c0db48e0aa1ab77ba45c7','eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjMxLCJleHAiOjE2ODQ4NzUwNTV9.aJU5vPHjxcWZ4Gq0Td34gAf3jZqLqeyT_ZcJT2hALZI','2023-05-19 16:15:56'),(36,'admin4','admin4@gmail.com','$2y$10$MZVHZx5kTpx05haSJRZBy.dyfJ.fn0ycciFCsQzerFHzAjnuLEqMS','0096f7a06d42841edfcc369de2e53250','eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjM2LCJleHAiOjE2ODU0NTI4MDV9.nKm3bFddgebT1zMrbqh8D2RYcK6c4ZQHhYXIZ_6jcaY','2023-05-30 12:48:16'),(49,'admin5','admin5@gmail.com','$2y$10$WaQ8kHV/e0T.4Exj3Wf2peEifiLUrTfS5LqD8Nrqc2AhKqP9qNQK6','5f921ab7a91b646ff83cd53aae4bd07c','eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjQ5LCJleHAiOjE2ODU3Mzg0ODR9.cjvWBeMxjcyOcPHrIin4gk_zdp3NPwkg37HR2v6cxxA','2023-06-01 13:04:46'),(51,'admin6','admin6@gmail.com','$2y$10$tCys.4/svn4WA/nPof9GV.zhLMnAy7kw24MGl7B8KY5Q9pFzoVrSK','f0717fa8cc8cb2769df099ab5777c778','eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjUxLCJleHAiOjE2ODYwNDM5NzJ9.L5auJB1HAZQ24C7NgaETVfoXgiJIGzKToVnKLRsfC48','2023-06-05 15:44:48'),(52,'admin7','admin7@gmail.com','$2y$10$ggLZ6QAPZDiZ3o0SssTVL.iZbDtUr5yNrlfaQFDuRNFXtUKoEZ4Ny','19ce14a989c6ed842d8fac1106e6ad80','eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjUyLCJleHAiOjE2ODYxMzk0OTN9.S4PRNJyD7UMJp59iIveh1yjU88gHob78YvPHNxW4b6w','2023-06-06 12:39:09'),(53,'dummy','admin77@gmail.com','$2y$10$ggLZ6QAPZDiZ3o0SssTVL.iZbDtUr5yNrlfaQFDuRNFXtUKoEZ4Ny','19ce14a989c6ed842d8fac1106e6ad80','eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjUyLCJleHAiOjE2ODYxMzk0OTN9.S4PRNJyD7UMJp59iIveh1yjU88gHob78YvPHNxW4b6w','2023-06-06 12:39:09'),(54,'test','test@gmail.com','$2y$10$ggLZ6QAPZDiZ3o0SssTVL.iZbDtUr5yNrlfaQFDuRNFXtUKoEZ4Ny',NULL,NULL,NULL);
+INSERT INTO `login` VALUES (1,'demo','demo@example.test','$2y$10$DI/pqCuLMkj6eirm5ZHobOr5rp/UvA5pXUepwzCpB5Akqq4toZeay',NULL,NULL,'2024-06-05 12:00:00');
 /*!40000 ALTER TABLE `login` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;

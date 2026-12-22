@@ -54,7 +54,7 @@ $(document).ready(function () {
     $('#refresh_token_button').on('click', function (e) {
         $.ajax({
             type: "POST",
-            url: "http://training.local/api2/public/refresh_token.php",
+            url: "refresh_token.php",
             data: {
                 "userSession": user
             },

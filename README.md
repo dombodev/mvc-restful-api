@@ -34,15 +34,25 @@ To run this project, you need to have the following installed on your system:
 **Serve the app**
 -- Run your local server in the app root directory
 
-### Dockerize (assuming the host machine has installed Docker Engine && || Docker Desktop)
-- **docker compose up --build**
-- *(default run setup): go to  http://localhost:8008/*
+### Run with Docker (recommended)
+Needs only Docker with Compose. No local PHP, Composer or MySQL.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- Open http://localhost:8008/ (change `APP_PORT` in `.env` if the port is taken)
+- Log in with the demo account `demo@example.test` / `demo-password`, or register your own
+- Source edits show on refresh; rerun with `--build` after changing Composer dependencies
+- The database is seeded on first start only; changes to `DB_*` need a fresh `api_mysql` volume
 
 ## Configuration
 
 Before running the project, you need to configure the following:
 
-- No additional configuration
+- Every setting is explained in `.env.example`; the defaults work with Docker as they are
+- Without Docker: run `composer install`, and set `DB_HOST` and `API_URI` in `.env` to match your server
 
 ## Usage
 1. Start the server, go to  [project_root/public/index.php] to access the web app interface
