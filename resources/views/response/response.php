@@ -21,9 +21,9 @@
         <p class="java">Resource: <?php echo ucfirst($data['resource']) ?? 'N/A'; ?></p>
         <p class="java">Request type: <?php echo $data['request'] ?? 'N/A'; ?></p>
         <p class="java">Created/Updated ID:
-            <?php echo $data['created'] ??  null ?
-             $data['updated'] :
-             'N/A' ?>
+            <?php echo isset($data['created']) ?
+             $data['records'][0]['id'] :
+             $data['updated'] ?? 'N/A' ?>
         </p>
         <p class="java">Error: <?php echo $data['error'] ?? 'N/A'; ?></p>
       </div>

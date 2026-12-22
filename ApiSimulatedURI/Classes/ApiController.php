@@ -118,7 +118,7 @@ class ApiController
                 }
 
             case 'POST':
-                if (isset($requestData['id'])) {
+                if (is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':
                             $userMocker = $this->user->mocker();
@@ -135,7 +135,7 @@ class ApiController
                 return $this->failedPostResponse($requestData['resource'], 'Invalid POST request');
 
             case 'PUT':
-                if (!isset($requestData['id'])) {
+                if (!is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':
                             $result = $this->user->update($requestData['id']);
@@ -154,7 +154,7 @@ class ApiController
                 return $this->invalidPutResponse($requestData['resource'], 'Invalid PUT request');
 
             case 'DELETE':
-                if (!isset($requestData['id'])) {
+                if (!is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':
                             $result = $this->user->delete($requestData['id']);
