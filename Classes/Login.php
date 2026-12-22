@@ -57,7 +57,7 @@ class Login
 
         // Verify email and get the user information
         $registered = $this->checkEmail($email);
-        $registered = $registered[0];
+        $registered = $registered[0] ?? null;
 
         if (!is_null($registered)) {
             if (password_verify($password, $registered['password'])) {
@@ -298,7 +298,10 @@ class Login
      */
     public function checkRefreshToken(array $registeredUser, bool $regenerate = false): array|bool|int
     {
-        $registeredUserRefreshToken = $this->jwtCodec->decode($registeredUser['jwt_token_refresh']);
+        // An account without a refresh token yet (the seeded demo user) gets one like an expired one does
+        $registeredUserRefreshToken = $registeredUser['jwt_token_refresh'] === null
+            ? 'Signature expired'
+            : $this->jwtCodec->decode($registeredUser['jwt_token_refresh']);
 
         // No valid refresh token
         if ($registeredUserRefreshToken === 'Signature mismatch') {

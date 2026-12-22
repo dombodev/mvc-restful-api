@@ -16,12 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
     $user = $login->getUser($_SESSION['user']['id']);
 
-    if ($user['id'] == '') {
+    if ($user === []) {
         header('Location: register.php?no_such_user');
         exit();
     }
-
-    // $user = $user[0];
 }
 
 // Handle the login check and display only the Api token, JWT , etc.

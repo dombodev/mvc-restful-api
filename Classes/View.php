@@ -8,7 +8,7 @@ class View
 
     public function __construct()
     {
-        $this->viewDirectory = $_ENV['VIEWS_ROOT_DIR'];
+        $this->viewDirectory = __DIR__ . '/../resources/views/';
     }
 
     /**
@@ -26,14 +26,14 @@ class View
                 require($this->viewDirectory . 'footer.html');
                 break;
             case 'response':
-                require($this->viewDirectory . '/response/header.html');
-                require($this->viewDirectory . '/response/response.php');
-                require($this->viewDirectory . '/response/footer.html');
+                require($this->viewDirectory . 'response/header.html');
+                require($this->viewDirectory . 'response/response.php');
+                require($this->viewDirectory . 'response/footer.html');
                 break;
             case 'error':
-                require($this->viewDirectory . '/error/header.html');
-                require($this->viewDirectory . '/error/error.html');
-                require($this->viewDirectory . '/error/footer.html');
+                require($this->viewDirectory . 'error/header.html');
+                require($this->viewDirectory . 'error/error.html');
+                require($this->viewDirectory . 'error/footer.html');
                 break;
             default:
                 http_response_code(204);
