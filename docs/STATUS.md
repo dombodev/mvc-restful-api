@@ -7,6 +7,8 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `docs/readme-refresh`: new README with a quick start, an architecture diagram
+  and current screenshots.
 - `refactor/backend-tidy`: commented-out code is gone and every setting is read
   through `Classes/Config.php`.
 - `fix/login-register`: any password that registers can also log in, bad sign-up
@@ -14,23 +16,22 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 - `fix/token-trust`: a new access token comes only from the refresh token in the
   user's own session, access and refresh tokens are no longer interchangeable,
   the CSRF token is required, and no token sits in the request form.
-- `chore/quality-gate`: PHPStan, PHPCS and all tests pass; the gate, the
-  pre-push hook and the deny rules exist, so a session can ship this repo.
-- `feature/ui-refresh`: one layout and stylesheet, a response console, a decoded
-  token page. Design: [docs/plans/ui-refresh.md](plans/ui-refresh.md).
+- `chore/quality-gate`: `ops/gate.sh`, the pre-push hook and the deny rules.
 
 ## Next
 
-Step 5, the README, on `docs/readme-refresh`. Read
-[docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md). Model: Sonnet.
-
-Opening line: "Start step 5 of docs/plans/portfolio-refresh.md, the README."
+Every step of [docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md) is
+done. New work starts with a new plan.
 
 ## Parked
 
-- The README screenshots still show the old design (step 5).
 - No CI workflow: the gate is the only check.
 - No `AGENTS.md`.
+- No `LICENSE` file, though `composer.json` says MIT.
+- Login keeps the same session ID (no `session_regenerate_id`), and the log in
+  and sign-up forms carry no CSRF token.
+- `login.email` has no unique index, so two sign-ups at the same moment could
+  share an email. Needs a schema change.
 
 ## Git
 
