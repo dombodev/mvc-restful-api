@@ -33,7 +33,7 @@ class User
     /**
      * Get user by ID
      * @param int $id
-     * @return array{id: int, first_name: string, last_name: string, email: string, gender: string, ip_address: string, created_at: string}
+     * @return array<mixed>
      * @throws \Exception
      */
     public function getByID(int $id): array

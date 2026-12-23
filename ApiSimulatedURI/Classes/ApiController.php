@@ -370,12 +370,14 @@ class ApiController
 
     /**
      * Summary of invalidRequestType
-     * @return void
+     * @return string - empty body, the answer is in the status and the Allow header
      */
-    protected function invalidRequestType(): void
+    protected function invalidRequestType(): string
     {
         http_response_code(405);
         header('Allow: GET, POST, PUT, DELETE');
+
+        return '';
     }
 
     /**

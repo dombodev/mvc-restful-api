@@ -47,6 +47,13 @@ docker compose up --build
 - Source edits show on refresh; rerun with `--build` after changing Composer dependencies
 - The database is seeded on first start only; changes to `DB_*` need a fresh `api_mysql` volume
 
+### Check the code
+`ops/gate.sh` runs PHP_CodeSniffer, PHPStan and PHPUnit in a throwaway Docker stack with its own
+in-memory MySQL, so it needs no `.env` and never touches your database.
+
+Once per clone, `git config core.hooksPath .githooks` turns on the hook that blocks direct pushes
+to `master` and force-pushes.
+
 ## Configuration
 
 Before running the project, you need to configure the following:

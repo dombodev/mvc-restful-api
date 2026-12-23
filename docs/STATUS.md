@@ -2,41 +2,36 @@
 
 ## Now
 
-The app runs from a fresh clone, all documented API routes work, and every page
-shares one responsive layout.
+The app runs from a fresh clone, all documented API routes work, every page
+shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
-- `feature/ui-refresh`: one layout and stylesheet, a response console with the
-  "How it works" strip, a decoded token page, and visible error messages.
-  Refreshing the access token works. Design:
-  [docs/plans/ui-refresh.md](plans/ui-refresh.md).
+- `chore/quality-gate`: PHPStan, PHPCS and all tests pass; the gate, the
+  pre-push hook and the deny rules exist, so a session can ship this repo.
+- `feature/ui-refresh`: one layout and stylesheet, a response console, a decoded
+  token page. Design: [docs/plans/ui-refresh.md](plans/ui-refresh.md).
 - `fix/write-routes`: POST, PUT, and DELETE work again, with integration tests.
-- `chore/run-anywhere`: `docker compose up --build` works from a fresh clone.
 
 ## Next
 
-Step 4, the backend tidy, on `refactor/backend-tidy`. Read
+Step 4.2, token security, on `fix/token-trust`. Read
 [docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md). Model: Opus,
-high effort: it closes trust gaps in the login and token code.
+high effort. It needs one decision first: what the home page table may show
+without a token.
 
-Opening line: "Start step 4 of docs/plans/portfolio-refresh.md, the backend
-tidy."
-
-## Known failures (fixed in step 4)
-
-- `DatabaseTest` always fails: hardcoded credentials.
-- PHPStan and PHPCS need their paths passed by hand: both configs point at
-  paths that don't exist.
+Opening line: "Start step 4.2 of docs/plans/portfolio-refresh.md, token
+security."
 
 ## Parked
 
 - The README screenshots still show the old design (step 5).
-- No `ops/gate.sh` or `.githooks/pre-push` yet, so a session can't ship this
-  repo itself.
+- No CI workflow: the gate is the only check.
+- No `AGENTS.md`.
 
 ## Git
 
 GitHub is the main repo; GitLab is a push-only backup. `git push` goes to both,
 but a PR merged on GitHub reaches GitLab only after `git pull --ff-only` and
-`git push origin master`.
+`git push origin master`. The pre-push hook allows that push because `master`
+then equals what GitHub has.

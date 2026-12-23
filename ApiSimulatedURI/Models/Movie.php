@@ -51,7 +51,7 @@ class Movie
 
     /**
      * Summary of save
-     * @param array{name : string, country : string, info : string, year : string, created_at : \DateTime} $movieMocker
+     * @param array{name : string, country : string, info : string, year : string, created_at : string} $movieMocker
      * @return array{created: int, last_record: array<mixed>|null}
      */
     public function save(array $movieMocker): array

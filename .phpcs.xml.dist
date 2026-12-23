@@ -2,23 +2,21 @@
 <ruleset name="MVC Restful Api">
     <description>{MVC Restful Api} coding standards requirements</description>
 
-    <!-- Set the default coding standard -->
-    <rule ref="PSR12">
-        <!-- Set severity levels -->
-        <severity>6</severity>
-        <warning>6</warning>
+    <rule ref="PSR12"/>
+
+    <!-- Long lines in templates are markup: integrity hashes, inline spans -->
+    <rule ref="Generic.Files.LineLength">
+        <exclude-pattern>resources/views/*</exclude-pattern>
     </rule>
 
-    <!-- Exclude specific sniffs -->
-    <!-- <exclude name="Generic.PHP.LowerCaseConstant"/> -->
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
 
-    <!-- File extensions to check -->
-    <file>**/*.php</file>
-    <file>**/*.js</file>
-    <file>**/*.css</file>
-
-    <!-- Ignore vendor and node_modules directories -->
-    <exclude-pattern>*/vendor/*</exclude-pattern>
-    <exclude-pattern>*/node_modules/*</exclude-pattern>
-    <exclude-pattern>*/tests/*</exclude-pattern>
+    <file>ApiSimulatedURI</file>
+    <file>Classes</file>
+    <file>config</file>
+    <file>public</file>
+    <file>resources</file>
+    <file>tests</file>
 </ruleset>

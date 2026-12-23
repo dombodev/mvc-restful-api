@@ -4,7 +4,6 @@ namespace Classes;
 
 class Request
 {
-
     /**
      * Execute the request
      * @param array<mixed> $requestData

@@ -3,11 +3,13 @@
 namespace Tests\Unit;
 
 use ApiSimulatedURI\Classes\ApiController;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class ApiControllerTest extends TestCase
 {
-    private $apiControllerMock;
+    private ApiController&MockObject $apiControllerMock;
+
     public function setUp(): void
     {
         $this->apiControllerMock = $this->createMock(ApiController::class);
@@ -18,7 +20,7 @@ class ApiControllerTest extends TestCase
         unset($this->apiControllerMock);
     }
 
-    public function testGetAjaxData()
+    public function testGetAjaxData(): void
     {
         $this->apiControllerMock
             ->expects($this->once())

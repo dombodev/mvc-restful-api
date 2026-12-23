@@ -1,3 +1,14 @@
+<?php
+
+/**
+ * @var \Classes\View $this
+ * @var string $title
+ * @var string $view
+ * @var string $template
+ * @var list<string> $scripts
+ * @var array<string, mixed>|null $user
+ */
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
