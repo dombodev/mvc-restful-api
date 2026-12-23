@@ -7,6 +7,8 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `fix/container-names`: containers and the image are named after the Compose
+  project, so this app runs next to others that used the same fixed names.
 - `chore/upgrade-php`: PHP 8.6 instead of 8.2, and every Composer package updated,
   which closes the security advisories against `phpdotenv` 5.6.
 - `fix/session-and-key-change`: a changed `SECRET_KEY` no longer locks anyone out,
