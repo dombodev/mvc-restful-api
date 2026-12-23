@@ -45,6 +45,8 @@ reversed, with integration tests. The response page shows the record's ID.
 - Escape all output; flash messages for login and register errors.
 - Close two trust gaps: `refresh_token.php` believes the posted user ID, and
   the JWT sits in hidden form inputs.
+- `Validator::validateForm` checks the CSRF token only when the field is sent, so
+  a form without it is accepted. Make it required.
 - Small config class, so `$_ENV` isn't read all over the code.
 - `DatabaseTest` uses hardcoded credentials and always fails: read them from
   the environment.

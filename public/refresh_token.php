@@ -40,7 +40,8 @@ if ($JWTRefreshTokenStatus === 'Signature expired') {
 }
 
 // Refresh token is valid & not expired => generate a new access-token
-$JWToken = $login->generateUserJWT($_POST['userSession']);  // 2
+// Posted values are strings; the ID stays a number in the token
+$JWToken = $login->generateUserJWT(['id' => (int) $id, 'email' => $email]);
 
 // Update the session
 if ($id == $_SESSION['user']['id']) {

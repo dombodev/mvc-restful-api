@@ -59,8 +59,7 @@ class Validator
                 ) { // the hidden fields for authentication, based on the SESSION
                     $validated[$input] = $value;
                 }
-            } catch (\Exception $ex) {
-                echo $ex->getMessage();
+            } catch (\Exception) {
                 return null;
             }
 

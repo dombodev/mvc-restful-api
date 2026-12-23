@@ -57,11 +57,11 @@ Before running the project, you need to configure the following:
 ## Usage
 1. Start the server, go to  [project_root/public/index.php] to access the web app interface
 2. Register / Login with your User
-3. Go to your profile/login page to get your JWT token for authentication of your user and authorization
-to the API resources
+3. Open the Token page to get your JWT token for authentication of your user and authorization
+to the API resources. It lasts 5 minutes; "Get a new token" renews it
 4. If using the web interface, then you're good to go and make requests to the api for CRUD operations
 OR
-4. Use http client of your choice to make requests to the API endpoints with the Authentication header containing your JWT generated token in the Profile/Login page
+4. Use http client of your choice to make requests to the API endpoints with the Authentication header containing your JWT generated token from the Token page
 
 ## API Endpoints
 
