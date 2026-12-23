@@ -73,8 +73,9 @@ weren't in the original plan each started with a failing test.
 
 #### 4.4 Cleanup — `refactor/backend-tidy`
 
-- Remove commented-out code and `var_dump` leftovers.
-- Escape any output that still isn't.
+- Remove commented-out code and `var_dump` leftovers. In the "stays as written"
+  files, only comments went and settings are read through `Config`.
+- Escape any output that still isn't: checked, nothing was left.
 - Small config class, so `$_ENV` isn't read all over the code.
 
 ### 5. README — `docs/readme-refresh`

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ApiSimulatedURI\Classes;
 
 use ApiSimulatedURI\Classes\JWTCodec;
+use Classes\Config;
 use Classes\Login;
 
 class Authentication
@@ -16,7 +17,7 @@ class Authentication
     {
         $this->login = new Login();
 
-        $this->jwtCodec = new JWTCodec($_ENV['SECRET_KEY']);
+        $this->jwtCodec = new JWTCodec(Config::get('SECRET_KEY'));
     }
 
     /**
@@ -88,7 +89,6 @@ class Authentication
             $token = substr($authorizationHeader, 7);
 
             $decodedJWToken = $this->jwtCodec->decode($token);
-            // var_dump($decodedJWToken);
             if ($decodedJWToken === 'Signature mismatch') {
                 return false;
             }

@@ -7,6 +7,8 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `refactor/backend-tidy`: commented-out code is gone and every setting is read
+  through `Classes/Config.php`.
 - `fix/login-register`: any password that registers can also log in, bad sign-up
   fields are refused with a message, and messages show once from the session.
 - `fix/token-trust`: a new access token comes only from the refresh token in the
@@ -19,10 +21,10 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Next
 
-Step 4.4, cleanup, on `refactor/backend-tidy`. Read
+Step 5, the README, on `docs/readme-refresh`. Read
 [docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md). Model: Sonnet.
 
-Opening line: "Start step 4.4 of docs/plans/portfolio-refresh.md, cleanup."
+Opening line: "Start step 5 of docs/plans/portfolio-refresh.md, the README."
 
 ## Parked
 

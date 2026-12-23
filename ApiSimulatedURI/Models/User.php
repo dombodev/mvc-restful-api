@@ -23,7 +23,6 @@ class User
         $sql = "SELECT id, first_name, last_name, email, gender, ip_address, created_at
                 FROM users";
 
-        // $result = $this->database->sqlQuery($sql); // refactor to move logic into the db?
         $stmt = $this->database->query($sql, \PDO::FETCH_ASSOC);
         $result = $stmt->fetchAll();
 
@@ -177,7 +176,6 @@ class User
         // Not found
         return null;
     }
-
 
     /**
      * Get the last record from users table
