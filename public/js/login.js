@@ -50,12 +50,12 @@ $(document).ready(function () {
             dataType: "json",
             success: function (response) {
                 if (response.result === 'Signature mismatch') {
-                    showMessage("The refresh token isn't valid.", true, true);
+                    showMessage("The refresh token isn't valid.", true, logoutButton());
                     return;
                 }
 
                 if (response.result === 'Signature expired') {
-                    showMessage('The refresh token has expired too.', true, true);
+                    showMessage('The refresh token has expired too.', true, logoutButton());
                     return;
                 }
 
@@ -67,7 +67,7 @@ $(document).ready(function () {
             },
             error: function (request) {
                 if (request.status === 401) {
-                    showMessage('Your session has ended.', true, true);
+                    showMessage('Your session has ended.', true, $('<a href="register.php">').text('Log in again'));
                     return;
                 }
 
@@ -92,12 +92,18 @@ $(document).ready(function () {
         }).next('.json-literal').text(user.jwt_token_expire);
     }
 
-    function showMessage(text, isError, needsLogin)
+    // Submits the logout form in the page header, which carries the CSRF token
+    function logoutButton()
+    {
+        return $('<button class="btn btn-link" type="submit" form="logout_form">').text('Log out, then log in again');
+    }
+
+    function showMessage(text, isError, nextStep)
     {
         var paragraph = $('<p>').text(text + ' ');
 
-        if (needsLogin) {
-            paragraph.append($('<a href="logout.php">').text('Log out'), ', then log in again.');
+        if (nextStep) {
+            paragraph.append(nextStep);
         }
 
         $("#token_message").empty().append(

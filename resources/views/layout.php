@@ -7,6 +7,7 @@
  * @var string $template
  * @var list<string> $scripts
  * @var array<string, mixed>|null $user
+ * @var string $csrfToken
  */
 ?>
 <!DOCTYPE html>
@@ -29,7 +30,10 @@
             <a href="index.php"<?= $view === 'home' ? ' aria-current="page"' : '' ?>>Request</a>
             <?php if ($user !== null) : ?>
                 <a href="login.php"<?= $view === 'token' ? ' aria-current="page"' : '' ?>>Token</a>
-                <a href="logout.php">Log out</a>
+                <form id="logout_form" action="logout.php" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?= $this->escape($csrfToken) ?>">
+                    <button class="btn btn-link" type="submit">Log out</button>
+                </form>
             <?php else : ?>
                 <a href="register.php"<?= $view === 'account' ? ' aria-current="page"' : '' ?>>Log in</a>
             <?php endif; ?>

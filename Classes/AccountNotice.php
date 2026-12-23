@@ -20,11 +20,6 @@ class AccountNotice
         'no_such_user' => ['login', true, 'That account no longer exists. Log in with another one.'],
         'email_not_exist' => ['login', true, self::NO_MATCH],
         'wrong_notvalid_credentials' => ['login', true, self::NO_MATCH],
-        'no_valid_refresh_token' => [
-            'login',
-            true,
-            "The refresh token saved for this account was signed with a different key, so it can't be used here.",
-        ],
         'registered' => ['login', false, 'Your account is ready. Log in to get a token.'],
         'email_taken' => ['signup', true, 'That email already has an account. Log in instead.'],
         'login_form_expired' => ['login', true, self::FORM_EXPIRED],

@@ -1,6 +1,11 @@
 <?php
 
-session_start();
+session_start([
+    'cookie_httponly' => true, // scripts can't read it
+    'cookie_samesite' => 'Lax', // other sites can't post with it
+    'cookie_secure' => ($_SERVER['HTTPS'] ?? 'off') !== 'off',
+    'use_strict_mode' => true, // an ID the server didn't create is replaced
+]);
 
 require __DIR__ . '/../vendor/autoload.php';
 

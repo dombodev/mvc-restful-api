@@ -2,6 +2,8 @@
 
 namespace Classes;
 
+use ApiSimulatedURI\Classes\Validator;
+
 class View
 {
     private string $viewDirectory;
@@ -45,8 +47,9 @@ class View
                 return;
         }
 
-        // The layout requires $template and reads $title, $scripts, $user and $data
+        // The layout requires $template and reads $title, $scripts, $user, $csrfToken and $data
         $user = $_SESSION['user'] ?? null;
+        $csrfToken = $user === null ? '' : Validator::setCSRFToken(); // for the logout form
         $template = $this->viewDirectory . $view . '.php';
         require($this->viewDirectory . 'layout.php');
     }

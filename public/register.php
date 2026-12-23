@@ -47,12 +47,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit();
     }
 
-    if ($userStatus === -1) {
-        AccountNotice::flash('no_valid_refresh_token');
-        header('Location: register.php');
-        exit();
-    }
-
     // Registered & validated: checkUser() has started the session
     $login->renewSession();
     header('Location: login.php');

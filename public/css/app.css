@@ -63,8 +63,15 @@ body {
     gap: 20px;
 }
 
-.site-header nav a {
+.site-header nav a,
+.site-header nav button {
+    min-height: 0;
     padding: 8px 0;
+    line-height: inherit;
+}
+
+.site-header nav form {
+    display: flex;
 }
 
 .site-header nav a[aria-current] {
@@ -185,6 +192,7 @@ main p {
 
 .btn-link {
     --bs-btn-padding-x: 0;
+    --bs-btn-border-width: 0;
     --bs-btn-font-weight: 400;
     vertical-align: baseline;
 }
