@@ -100,7 +100,8 @@ ops/gate.sh
 ```
 
 Runs PHP_CodeSniffer (PSR-12), PHPStan (level 6) and PHPUnit in a throwaway Docker stack with its own
-in-memory MySQL. It needs no `.env` and never touches your database.
+in-memory MySQL. It needs no `.env` and never touches your database. GitHub Actions runs the same
+script on every pull request.
 
 Once per clone, `git config core.hooksPath .githooks` turns on the hook that blocks direct pushes to
 `master` and force-pushes.
@@ -114,3 +115,7 @@ Needs PHP 8.2 or newer with `pdo_mysql` and `curl`, Composer, MySQL 8 and Apache
 2. Import the `.sql` file from `_mysql/` into your database.
 3. Run `composer install`.
 4. Point Apache at the project folder, with `AllowOverride All`.
+
+## License
+
+[MIT](LICENSE)

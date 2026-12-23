@@ -7,6 +7,8 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `chore/license-and-ci`: MIT `LICENSE`, and a CI workflow that runs `ops/gate.sh`
+  on every pull request and weekly on `master`.
 - `fix/login-hardening`: a login gets a new session ID, and the login and sign-up
   forms require a CSRF token.
 - `docs/readme-refresh`: new README with a quick start, an architecture diagram
@@ -27,9 +29,7 @@ done. New work starts with a new plan.
 
 ## Parked
 
-- No CI workflow: the gate is the only check.
 - No `AGENTS.md`.
-- No `LICENSE` file, though `composer.json` says MIT.
 - `login.email` has no unique index, so two sign-ups at the same moment could
   share an email. Needs a schema change.
 
