@@ -34,7 +34,7 @@ database is seeded on first start only, so changing `DB_*` later needs a fresh `
 The web app reaches the records the way any other client does: over HTTP, with a token.
 
 ```mermaid
-flowchart LR
+flowchart TD
     form["Form<br>public/index.php"] --> app["AppController<br>checks form and CSRF token"]
     app --> curl["Request<br>cURL + Bearer token"]
     curl -->|HTTP| front["API front controller<br>ApiSimulatedURI/index.php"]
