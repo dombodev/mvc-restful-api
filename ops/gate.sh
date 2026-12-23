@@ -21,6 +21,9 @@ logs=$(mktemp -d)
 trap 'stack down --timeout 2 >/dev/null 2>&1; rm -rf "$logs"' EXIT
 trap 'exit 130' INT TERM
 
+# An interrupted run can leave its stack behind, with a database that isn't fresh
+stack down --timeout 2 >/dev/null 2>&1
+
 echo "==> build"
 stack build >"$logs/build" 2>&1 || { cat "$logs/build" >&2; fail "build"; }
 

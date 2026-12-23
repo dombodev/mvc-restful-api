@@ -23,6 +23,9 @@ class AccountNoticeTest extends TestCase
             'no_valid_refresh_token' => ['no_valid_refresh_token', 'login', true],
             'registered' => ['registered', 'login', false],
             'email_taken' => ['email_taken', 'signup', true],
+            'invalid_username' => ['invalid_username', 'signup', true],
+            'invalid_email' => ['invalid_email', 'signup', true],
+            'empty_password' => ['empty_password', 'signup', true],
             'db_error' => ['db_error', 'signup', true],
         ];
     }
@@ -30,7 +33,7 @@ class AccountNoticeTest extends TestCase
     #[DataProvider('codes')]
     public function testEveryRedirectCodeHasAMessageNextToItsForm(string $code, string $form, bool $isError): void
     {
-        $notice = AccountNotice::fromQuery([$code => '']);
+        $notice = $this->pull($code);
 
         $this->assertNotNull($notice);
         $this->assertSame($form, $notice['form']);
@@ -41,13 +44,29 @@ class AccountNoticeTest extends TestCase
     public function testUnknownEmailAndWrongPasswordReadTheSame(): void
     {
         $this->assertSame(
-            AccountNotice::fromQuery(['email_not_exist' => '']),
-            AccountNotice::fromQuery(['wrong_notvalid_credentials' => ''])
+            $this->pull('email_not_exist'),
+            $this->pull('wrong_notvalid_credentials')
         );
     }
 
     public function testUnknownCodeShowsNothing(): void
     {
-        $this->assertNull(AccountNotice::fromQuery(['<script>' => 'x']));
+        $this->assertNull($this->pull('<script>'));
+    }
+
+    public function testMessageIsShownOnce(): void
+    {
+        $this->assertNotNull($this->pull('registered'));
+        $this->assertNull(AccountNotice::pull());
+    }
+
+    /**
+     * @return array{form: string, isError: bool, text: string}|null
+     */
+    private function pull(string $code): ?array
+    {
+        AccountNotice::flash($code);
+
+        return AccountNotice::pull();
     }
 }

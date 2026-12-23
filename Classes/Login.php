@@ -52,8 +52,9 @@ class Login
      */
     public function checkUser(): bool|null|int
     {
-        $password = htmlspecialchars($_POST['password'], ENT_QUOTES);
-        $email = htmlspecialchars($_POST['email'], ENT_QUOTES);
+        // Compared as typed: escaping belongs to output, and save() stores them unescaped
+        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+        $email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
 
         // Verify email and get the user information
         $registered = $this->checkEmail($email);
@@ -129,6 +130,23 @@ class Login
     }
 
     /**
+     * Find the first field of the registration form that can't be saved
+     * @param array<mixed> $form
+     * @return string|null an AccountNotice code, null when the form is fine
+     */
+    public static function registrationError(array $form): ?string
+    {
+        $username = is_string($form['username'] ?? null) ? trim($form['username']) : '';
+
+        return match (true) {
+            $username === '' || mb_strlen($username) > 255 => 'invalid_username',
+            filter_var($form['email'] ?? '', FILTER_VALIDATE_EMAIL) === false => 'invalid_email',
+            !is_string($form['password'] ?? null) || $form['password'] === '' => 'empty_password',
+            default => null,
+        };
+    }
+
+    /**
      * Save registered user to login table
      * @return bool
      */
@@ -153,14 +171,12 @@ class Login
 
         $stmt->execute(); // save the user
 
-        // Refresh token db update , and session update for the last db record
-        $lastRecord = $this->getLastRow(); // get the last record
-        $lastRecord = $lastRecord[0];
-
-        $JWTokenRefresh = $this->generateUserJWTRefresh($lastRecord);
+        // The ID of this insert, not of whichever row is newest by now
+        $id = (int) $this->databaseConnection->lastInsertId();
+        $JWTokenRefresh = $this->generateUserJWTRefresh(['id' => $id]);
 
         // Store the refresh token only in the  database
-        $updateJWT = $this->updateJWT($lastRecord['id'], $JWTokenRefresh);
+        $updateJWT = $this->updateJWT($id, $JWTokenRefresh);
 
         if ($updateJWT) {
             return true;
@@ -190,25 +206,6 @@ class Login
         $result = $stmt->execute();
 
         return $result;
-    }
-
-    /**
-     * Get last record id from the login table
-     * @return array{id: int}[]
-     * @throws \Exception
-     */
-    private function getLastRow(): array
-    {
-        $sql = "SELECT id
-                FROM login
-                ORDER BY id DESC
-                LIMIT 1
-        ";
-        $stmt = $this->databaseConnection->prepare($sql);
-
-        $stmt->execute();
-
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**

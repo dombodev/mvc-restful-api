@@ -8,8 +8,14 @@ use Classes\View;
 
 // Handle the registration form
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $login = new Login();
+    $formError = Login::registrationError($_POST);
+    if ($formError !== null) {
+        AccountNotice::flash($formError);
+        header('Location: register.php');
+        exit();
+    }
 
+    $login = new Login();
     $userStatus = $login->checkUser();
 
     if ($userStatus === null) {
@@ -18,21 +24,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if ($userSaved) {
              // require to login to initialize the session and populate with the user data
             unset($_SESSION['user']);
-            header('Location: register.php?registered');
+            AccountNotice::flash('registered');
+            header('Location: register.php');
             exit();
         }
 
-        header('Location: register.php?db_error');
+        AccountNotice::flash('db_error');
+        header('Location: register.php');
         exit();
     }
 
     if ($userStatus === false) {
-        header('Location: register.php?email_taken');
+        AccountNotice::flash('email_taken');
+        header('Location: register.php');
         exit();
     }
 
     if ($userStatus === -1) {
-        header('Location: register.php?no_valid_refresh_token');
+        AccountNotice::flash('no_valid_refresh_token');
+        header('Location: register.php');
         exit();
     }
 
@@ -41,4 +51,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit();
 }
 
-(new View())->render('account', ['notice' => AccountNotice::fromQuery($_GET)]);
+(new View())->render('account', ['notice' => AccountNotice::pull()]);
