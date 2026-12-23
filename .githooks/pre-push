@@ -1,12 +1,12 @@
 #!/bin/sh
-# Blocks a direct push to master and any force-push (history rewrite) — the
+# Blocks a direct push to main and any force-push (history rewrite) — the
 # git-level backstop that works regardless of which tool or human tries
-# it. A written "never push to master" rule alone gets violated (verified
+# it. A written "never push to main" rule alone gets violated (verified
 # the hard way on SignalCast, 2026-09); this can't be typed around the way
 # a Bash-tool permission rule can, because it inspects the actual ref/sha
 # being pushed, not the command string that produced it.
 #
-# One exception: master may be pushed when it is exactly what is already merged
+# One exception: main may be pushed when it is exactly what is already merged
 # on GitHub, which is how the GitLab backup is brought up to date.
 #
 # Enable once per clone: git config core.hooksPath .githooks
@@ -14,9 +14,9 @@ z40=0000000000000000000000000000000000000000
 
 while read -r _ local_sha remote_ref remote_sha
 do
-  if [ "$remote_ref" = "refs/heads/master" ] &&
-     [ "$local_sha" != "$(git rev-parse -q --verify refs/remotes/origin/master)" ]; then
-    echo "Blocked: direct push to 'master'. Open a pull request instead." >&2
+  if [ "$remote_ref" = "refs/heads/main" ] &&
+     [ "$local_sha" != "$(git rev-parse -q --verify refs/remotes/origin/main)" ]; then
+    echo "Blocked: direct push to 'main'. Open a pull request instead." >&2
     exit 1
   fi
 

@@ -104,7 +104,7 @@ in-memory MySQL. It needs no `.env` and never touches your database. GitHub Acti
 script on every pull request.
 
 Once per clone, `git config core.hooksPath .githooks` turns on the hook that blocks direct pushes to
-`master` and force-pushes.
+`main` and force-pushes.
 
 ## Running without Docker
 
