@@ -7,22 +7,21 @@ namespace ApiSimulatedURI\Classes;
 
 // Uses Class|Namespace
 use ApiSimulatedURI\Classes\Database;
-// use Classes\Environment;
 use ApiSimulatedURI\Classes\Authentication;
 use ApiSimulatedURI\Models\User;
 use ApiSimulatedURI\Models\Movie;
+use Classes\Config;
 
 class ApiController
 {
     private Database $database;
-    // private Environment $environment;
     private User $user;
     private Movie $movie;
     private Authentication $authentication;
 
     public function __construct(Authentication $authentication)
     {
-        $this->database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
+        $this->database = Config::database();
 
         $this->user = new User($this->database);
         $this->movie = new Movie($this->database);
@@ -31,15 +30,12 @@ class ApiController
     }
 
     /**
-     * Http request validation for api token & email
+     * Http request validation. authHttpRequest() (X- headers) and authBearerHttpAuthorization()
+     * (plain Bearer) are the two versions that came before the JWT.
      * @return mixed
      */
     protected function apiCredentialsAuth()
     {
-        // return $this->authentication->authHttpRequest(); // #1 using http-x-headers
-        // return $this->authentication->authBearerHttpAuthorization(); // #2  using bearer authentication headers
-
-        // #3  using bearer authentication headers jwt token
         try {
             $token = $this->authentication->authJWToken();
         } catch (\Exception) {
@@ -65,14 +61,6 @@ class ApiController
         // Authentication for the request
         $authenticated = $this->apiCredentialsAuth();
 
-        // return json_encode([
-        //     'authenticated'   => $authenticated,
-        //     'ajax'      => $ajax,
-        //     'requestData'   => $requestData
-        // ]);
-        // var_dump($requestData, $authenticated, $ajax);
-        // die;
-
         // Allow ajax request to make GET request for the data unauthenticated !
         if (is_null($authenticated) && $ajax === false) {
             return $this->failedAuthentication('The request is not authenticated');
@@ -97,8 +85,6 @@ class ApiController
         # Process the HTTP request, routing, querying when index.php is hit - as a Front Controller of the API
         switch ($requestData['method']) {
             case 'GET':
-                //  return  file_get_contents('php://input'); exit;
-                //  return json_encode($_SERVER);
                 if (is_null($requestData['id'])) {
                     switch ($requestData['resource']) {
                         case 'users':

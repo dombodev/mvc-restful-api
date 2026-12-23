@@ -22,19 +22,6 @@ trait SessionHandlerTrait
             'jwt_token_expire' => $user['jwt_token_expire'],
             'jwt_token_refresh' => $user['jwt_token_refresh']
         ];
-        // setcookie('user', json_encode($_SESSION['user']));
-    }
-
-    /**
-     * Remove session based on key
-     * @param string $key
-     * @return void
-     */
-    public function unsetSession(string $key): void
-    {
-        if (isset($_SESSION[$key])) {
-            unset($_SESSION[$key]);
-        }
     }
 
     /**
@@ -52,14 +39,5 @@ trait SessionHandlerTrait
         }
 
         return $_SESSION['user'];
-    }
-
-    /**
-     * Set user session key
-     * @param string $key for [user] sessio, @param string $value
-     */
-    public function setUserSession(string $key, string $value): void
-    {
-        $_SESSION['user'][$key] = $value;
     }
 }

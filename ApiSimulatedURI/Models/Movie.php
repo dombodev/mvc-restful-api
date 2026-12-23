@@ -23,7 +23,6 @@ class Movie
                 FROM movies
                 ";
 
-        // $result = $this->database->sqlQuery($sql); // refactor to move logic into the db?
         $stmt = $this->database->query($sql, \PDO::FETCH_ASSOC);
         $result = $stmt->fetchAll();
 
@@ -100,13 +99,11 @@ class Movie
         $stmt->execute();
 
         $resourceId = $stmt->fetch(\PDO::FETCH_ASSOC);
-        // var_dump($resourceId);
         if (!empty($resourceId)) {
             $updatedObj = $this->mockerUpdate();
 
             list('name' => $name, 'country' => $country, 'info' => $info, 'year' => $year, 'updated_at' => $updated_at
                  ) = $updatedObj;
-
 
             $sql = "UPDATE movies
                     SET name = :name,

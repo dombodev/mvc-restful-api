@@ -73,8 +73,6 @@ class JWTCodec
 
         // Compare the hashes
         if (!hash_equals($signature, $signatureFromToken)) {
-            // throw new \Exception("Signature mismatch");
-            // throw new InvalidSignatureException();
             return 'Signature mismatch';
         }
 
@@ -83,8 +81,6 @@ class JWTCodec
 
         // Check for the exp-claim in the payload. If we got expired token
         if ($payload['exp'] < time()) {
-            // throw new \Exception("Signature expired");
-            // throw new TokenExpiredException();
             return 'Signature expired';
         }
 

@@ -2,7 +2,6 @@
 
 namespace Classes;
 
-use ApiSimulatedURI\Classes\Database;
 use ApiSimulatedURI\Classes\JWTCodec;
 use Classes\Traits\SessionHandlerTrait;
 
@@ -14,14 +13,10 @@ class Login
     private JWTCodec $jwtCodec;
     public function __construct()
     {
-        $database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
+        $database = Config::database();
         $this->databaseConnection = $database->getConnection();
 
-        $this->jwtCodec = new JWTCodec($_ENV['SECRET_KEY']);
-
-        // if (!is_null($id)) {
-
-        // }
+        $this->jwtCodec = new JWTCodec(Config::get('SECRET_KEY'));
     }
 
     /**
@@ -62,7 +57,6 @@ class Login
 
         if (!is_null($registered)) {
             if (password_verify($password, $registered['password'])) {
-                // echo 'Password verified';
                 $userSession = $this->checkUserSession($registered); // user session for the logged/registered user
 
                 // no session
@@ -92,7 +86,6 @@ class Login
                 // We have user session
                 return true;
             } else {
-                // echo 'Password not verified';
                 return false;
             }
         } else {
@@ -327,26 +320,5 @@ class Login
         }
 
         return false; // valid jwt refresh token || without regenerating the existing token
-    }
-
-    /**
-     * Get login user based on id
-     * @param int $id
-     * @return list<array{id: int, email: string, jwt_token_refresh: string|null}>
-     * @throws \Exception
-     */
-    public function get(int $id): array
-    {
-        $sql = "SELECT id, email, jwt_token_refresh
-                FROM login
-                WHERE id=:id
-                LIMIT 1";
-
-        $stmt = $this->databaseConnection->prepare($sql);
-        $stmt->bindValue(':id', $id, \PDO::PARAM_INT);
-
-        $stmt->execute();
-
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 }

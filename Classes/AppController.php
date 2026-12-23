@@ -6,7 +6,6 @@ use Classes\View;
 use Classes\Request;
 use ApiSimulatedURI\Classes\Validator;
 
-// session_start(); // session
 class AppController
 {
     private View $view;

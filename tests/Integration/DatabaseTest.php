@@ -4,6 +4,7 @@ namespace Tests\Integration;
 
 use PHPUnit\Framework\TestCase;
 use ApiSimulatedURI\Classes\Database;
+use Classes\Config;
 
 class DatabaseTest extends TestCase
 {
@@ -11,7 +12,7 @@ class DatabaseTest extends TestCase
 
     public function setUp(): void
     {
-        $this->database = new Database($_ENV['DB_HOST'], $_ENV['DB_DATABASE'], $_ENV['DB_USER'], $_ENV['DB_PASSWORD']);
+        $this->database = Config::database();
     }
     public function testGetConnection(): void
     {
