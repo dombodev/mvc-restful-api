@@ -24,7 +24,9 @@ $body = $console->bodyHtml();
     <div class="note note-bad">
         <p>
             <?= $this->escape($console->message()) ?>
-            <?php if ($nextStep !== null) : ?>
+            <?php if (($nextStep['href'] ?? '') === 'logout.php') : ?>
+                <button class="btn btn-link" type="submit" form="logout_form"><?= $this->escape($nextStep['label']) ?></button>
+            <?php elseif ($nextStep !== null) : ?>
                 <a href="<?= $this->escape($nextStep['href']) ?>"><?= $this->escape($nextStep['label']) ?></a>
             <?php endif; ?>
         </p>

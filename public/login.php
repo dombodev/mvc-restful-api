@@ -41,7 +41,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $refusal = match ($userStatus) {
         null => 'email_not_exist',
         false => 'wrong_notvalid_credentials',
-        -1 => 'no_valid_refresh_token',
         default => null,
     };
 

@@ -20,7 +20,6 @@ class AccountNoticeTest extends TestCase
             'no_such_user' => ['no_such_user', 'login', true],
             'email_not_exist' => ['email_not_exist', 'login', true],
             'wrong_notvalid_credentials' => ['wrong_notvalid_credentials', 'login', true],
-            'no_valid_refresh_token' => ['no_valid_refresh_token', 'login', true],
             'registered' => ['registered', 'login', false],
             'email_taken' => ['email_taken', 'signup', true],
             'login_form_expired' => ['login_form_expired', 'login', true],

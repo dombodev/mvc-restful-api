@@ -43,9 +43,9 @@ class Login
 
      /**
      * Check if user email is registered, and credentials are valid
-     * @return bool|null|int
+     * @return bool|null
      */
-    public function checkUser(): bool|null|int
+    public function checkUser(): ?bool
     {
         // Compared as typed: escaping belongs to output, and save() stores them unescaped
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
@@ -67,12 +67,7 @@ class Login
                     $registered['jwt_token_expire'] = $jwtToken['jwt_token_expire'];
 
                     // Check if the refresh token has expired and if so regenerate the token
-                    $JWTRefreshToken = $this->checkRefreshToken($registered, true);
-
-                    // Bad token
-                    if ($JWTRefreshToken === -1) {
-                        return -1;
-                    }
+                    $JWTRefreshToken = $this->checkRefreshToken($registered);
 
                     if ($JWTRefreshToken === false) {
                         $this->initUserSession($registered); // session with not expired token
@@ -287,38 +282,27 @@ class Login
     }
 
     /**
-     * Check the user refresh token status
+     * Replace the saved refresh token if it can't be used any more. Called after the password
+     * matched, so a token that expired or was signed with an older SECRET_KEY is no reason to refuse.
      * @param array<mixed> $registeredUser
-     * @param bool $regenerate, whether to regenerate the refresh token
-     * @return array<mixed>bool|int
+     * @return array<mixed>|false the user with a new refresh token, or false when the saved one still works
      */
-    public function checkRefreshToken(array $registeredUser, bool $regenerate = false): array|bool|int
+    private function checkRefreshToken(array $registeredUser): array|false
     {
-        // An account without a refresh token yet (the seeded demo user) gets one like an expired one does
-        $registeredUserRefreshToken = $registeredUser['jwt_token_refresh'] === null
-            ? 'Signature expired'
-            : $this->jwtCodec->decode($registeredUser['jwt_token_refresh']);
-
-        // Saved before tokens had a type: replace it like an expired one
-        if (is_array($registeredUserRefreshToken) && !isset($registeredUserRefreshToken['type'])) {
-            $registeredUserRefreshToken = 'Signature expired';
+        try {
+            $payload = $this->jwtCodec->decode((string) $registeredUser['jwt_token_refresh']);
+        } catch (\Exception) {
+            $payload = null; // none saved yet (the seeded demo user), or not a token
         }
 
-        // No valid refresh token
-        if ($registeredUserRefreshToken === 'Signature mismatch') {
-            return -1;
+        // Tokens saved before they had a type are replaced too
+        if (is_array($payload) && ($payload['type'] ?? null) === 'refresh') {
+            return false;
         }
 
-        if ($registeredUserRefreshToken === 'Signature expired' && $regenerate !== null) {
-            $JWTokenRefresh = $this->generateUserJWTRefresh($registeredUser); // new refresh token
+        $registeredUser['jwt_token_refresh'] = $this->generateUserJWTRefresh($registeredUser);
+        $this->updateJWT($registeredUser['id'], $registeredUser['jwt_token_refresh']);
 
-            // Update the user refresh token in database
-            $this->updateJWT($registeredUser['id'], $JWTokenRefresh);
-
-            $registeredUser['jwt_token_refresh'] = $JWTokenRefresh;
-            return $registeredUser;
-        }
-
-        return false; // valid jwt refresh token || without regenerating the existing token
+        return $registeredUser;
     }
 }

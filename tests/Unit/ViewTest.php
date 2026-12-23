@@ -39,6 +39,20 @@ class ViewTest extends TestCase
         $this->assertStringNotContainsString('Log out', $html);
     }
 
+    public function testEveryLogoutControlSubmitsTheProtectedForm(): void
+    {
+        $this->logIn('demo@example.test');
+        $body = '{"status_code":401,"error":"The credentials are not valid"}';
+        $refused = new ResponseConsole('GET', 'movies', '1', $body);
+
+        $html = $this->render('response', ['console' => $refused]);
+
+        $this->assertStringContainsString('<form id="logout_form" action="logout.php" method="POST">', $html);
+        $this->assertStringContainsString('value="' . $_SESSION['csrf_token'] . '"', $html);
+        $this->assertStringContainsString('form="logout_form"', $html);
+        $this->assertStringNotContainsString('href="logout.php"', $html);
+    }
+
     public function testExpiredTokenIsAnnouncedBeforeSending(): void
     {
         $this->logIn('demo@example.test');

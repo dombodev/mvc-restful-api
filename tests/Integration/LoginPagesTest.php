@@ -17,6 +17,7 @@ class LoginPagesTest extends TestCase
     private const DEMO = ['email' => 'demo@example.test', 'password' => 'demo-password'];
 
     private string $cookie = '';
+    private string $setCookie = '';
 
     public function testLoginChangesTheSessionId(): void
     {
@@ -51,6 +52,48 @@ class LoginPagesTest extends TestCase
 
         $this->assertSame('login.php', $this->request('register.php', $form)['location']);
         $this->assertNotSame($before, $this->cookie);
+    }
+
+    public function testSessionCookieIsOutOfReachForScriptsAndOtherSites(): void
+    {
+        $this->openForms();
+
+        $this->assertMatchesRegularExpression('/; HttpOnly/i', $this->setCookie);
+        $this->assertMatchesRegularExpression('/; SameSite=Lax/i', $this->setCookie);
+        // The tests use plain HTTP, where a Secure cookie would never come back
+        $this->assertDoesNotMatchRegularExpression('/; Secure/i', $this->setCookie);
+    }
+
+    public function testInventedSessionIdIsNotAccepted(): void
+    {
+        $invented = 'PHPSESSID=' . bin2hex(random_bytes(16));
+        $this->cookie = $invented;
+        $this->openForms();
+
+        $this->assertNotSame($invented, $this->cookie);
+    }
+
+    public function testLogoutEndsTheSession(): void
+    {
+        $this->request('login.php', self::DEMO + ['csrf_token' => $this->openForms()]);
+        $loggedIn = $this->cookie;
+
+        $answer = $this->request('logout.php', ['csrf_token' => $this->openForms()]);
+        $this->assertSame('index.php?action=logout', $answer['location']);
+
+        $this->cookie = $loggedIn;
+        $this->assertSame('register.php', $this->request('login.php')['location']);
+        $this->assertNotSame($loggedIn, $this->cookie, 'The old session must be gone, not just emptied');
+    }
+
+    public function testLogoutNeedsItsOwnForm(): void
+    {
+        $this->request('login.php', self::DEMO + ['csrf_token' => $this->openForms()]);
+
+        foreach ([null, [], ['csrf_token' => 'wrong']] as $form) {
+            $this->assertSame('index.php', $this->request('logout.php', $form)['location']);
+            $this->assertStringContainsString('Your access token', $this->request('login.php')['body']);
+        }
     }
 
     /**
@@ -88,8 +131,9 @@ class LoginPagesTest extends TestCase
     {
         $found = preg_match_all('/name="csrf_token" value="(\w+)"/', $this->request('register.php')['body'], $matches);
 
-        $this->assertSame(2, $found, 'Both forms must carry the token');
-        $this->assertSame($matches[1][0], $matches[1][1]);
+        // A logged-in page has a third one, for logging out
+        $this->assertGreaterThanOrEqual(2, $found, 'Both forms must carry the token');
+        $this->assertCount(1, array_unique($matches[1]));
 
         return $matches[1][0];
     }
@@ -108,6 +152,7 @@ class LoginPagesTest extends TestCase
             CURLOPT_HEADERFUNCTION => function ($curl, string $header) use (&$location): int {
                 if (preg_match('/^Set-Cookie: (PHPSESSID=[^;]+)/i', $header, $match) === 1) {
                     $this->cookie = $match[1];
+                    $this->setCookie = trim($header);
                 }
                 if (preg_match('/^Location: (\S+)/i', $header, $match) === 1) {
                     $location = $match[1];

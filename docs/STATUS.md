@@ -7,6 +7,9 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `fix/session-and-key-change`: a changed `SECRET_KEY` no longer locks anyone out,
+  the session cookie is `HttpOnly` and `SameSite=Lax`, and logout ends the session
+  and needs its own form.
 - `chore/rename-default-branch`: the default branch is `main`, in the hook, the deny
   rules and the docs too.
 - `chore/license-and-ci`: MIT `LICENSE`, and a CI workflow that runs `ops/gate.sh`
@@ -29,17 +32,13 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 Every step of [docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md) is
 done. What is left, in the suggested order:
 
-1. **Fix:** after `SECRET_KEY` changes, nobody with an older refresh token can log
-   in. `Login::checkRefreshToken()` refuses it instead of replacing it.
-2. **Fix:** the session cookie has no `HttpOnly` or `SameSite` flag, and logout
-   keeps the session and works from a plain link.
-3. **Fix:** wrong passwords are not limited or slowed down.
-4. **Fix:** `login.email` has no unique index, so two sign-ups at the same moment
+1. **Upgrade:** PHP 8.2 gets no security fixes after 2026-12-31.
+2. **Fix:** wrong passwords are not limited or slowed down.
+3. **Fix:** `login.email` has no unique index, so two sign-ups at the same moment
    could share an email. Needs a schema change.
-5. **Upgrade:** PHP 8.2 gets no security fixes after 2026-12-31.
-6. **Feature:** POST and PUT save made-up data. Let them take real, validated input.
-7. **Feature:** lists return every row. Add pagination.
-8. **Docs:** no `AGENTS.md`.
+4. **Feature:** POST and PUT save made-up data. Let them take real, validated input.
+5. **Feature:** lists return every row. Add pagination.
+6. **Docs:** no `AGENTS.md`.
 
 ## Git
 
