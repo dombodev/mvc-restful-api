@@ -7,6 +7,8 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `fix/login-hardening`: a login gets a new session ID, and the login and sign-up
+  forms require a CSRF token.
 - `docs/readme-refresh`: new README with a quick start, an architecture diagram
   and current screenshots.
 - `refactor/backend-tidy`: commented-out code is gone and every setting is read
@@ -28,8 +30,6 @@ done. New work starts with a new plan.
 - No CI workflow: the gate is the only check.
 - No `AGENTS.md`.
 - No `LICENSE` file, though `composer.json` says MIT.
-- Login keeps the same session ID (no `session_regenerate_id`), and the log in
-  and sign-up forms carry no CSRF token.
 - `login.email` has no unique index, so two sign-ups at the same moment could
   share an email. Needs a schema change.
 

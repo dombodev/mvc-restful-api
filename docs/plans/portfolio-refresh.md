@@ -78,6 +78,13 @@ weren't in the original plan each started with a failing test.
 - Escape any output that still isn't: checked, nothing was left.
 - Small config class, so `$_ENV` isn't read all over the code.
 
+#### 4.5 Login hardening — `fix/login-hardening`
+
+Added on 2026-12-23, after step 5.
+
+- A login moves to a new session ID and a new CSRF token.
+- The login and sign-up forms require a CSRF token.
+
 ### 5. README — `docs/readme-refresh`
 
 Fresh screenshots at phone and desktop width, a quick start, an architecture

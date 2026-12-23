@@ -2,6 +2,7 @@
 
 require(__DIR__ . '/../config/bootstrap.php');
 
+use ApiSimulatedURI\Classes\Validator;
 use Classes\AccountNotice;
 use Classes\Login;
 use Classes\View;
@@ -29,6 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
 // Handle the login check and display only the Api token, JWT , etc.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!Validator::checkCSRFToken($_POST['csrf_token'] ?? null)) {
+        AccountNotice::flash('login_form_expired');
+        header('Location: register.php');
+        exit();
+    }
+
     $userStatus = $login->checkUser();
 
     $refusal = match ($userStatus) {
@@ -43,6 +50,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         header('Location: register.php');
         exit();
     }
+
+    $login->renewSession();
 
     // Load the page with GET, so a refresh doesn't send the password again
     header('Location: login.php');

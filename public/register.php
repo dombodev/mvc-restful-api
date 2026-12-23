@@ -2,12 +2,19 @@
 
 require_once __DIR__ . '/../config/bootstrap.php';
 
+use ApiSimulatedURI\Classes\Validator;
 use Classes\AccountNotice;
 use Classes\Login;
 use Classes\View;
 
 // Handle the registration form
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!Validator::checkCSRFToken($_POST['csrf_token'] ?? null)) {
+        AccountNotice::flash('signup_form_expired');
+        header('Location: register.php');
+        exit();
+    }
+
     $formError = Login::registrationError($_POST);
     if ($formError !== null) {
         AccountNotice::flash($formError);
@@ -47,8 +54,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     // Registered & validated: checkUser() has started the session
+    $login->renewSession();
     header('Location: login.php');
     exit();
 }
 
+Validator::setCSRFToken();
 (new View())->render('account', ['notice' => AccountNotice::pull()]);

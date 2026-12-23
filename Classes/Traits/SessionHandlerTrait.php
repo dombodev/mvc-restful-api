@@ -25,6 +25,16 @@ trait SessionHandlerTrait
     }
 
     /**
+     * Move a fresh login to a new session ID, so an ID someone planted or saw before it is worthless
+     * @return void
+     */
+    public function renewSession(): void
+    {
+        session_regenerate_id(true);
+        unset($_SESSION['csrf_token']); // known to whoever knew the old session
+    }
+
+    /**
      * Check if user session is active
      * @param array<mixed> $user
      * @return array<mixed>|bool
