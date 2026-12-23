@@ -1,4 +1,10 @@
 <?php
+
+/**
+ * @var \Classes\View $this
+ * @var array<string, mixed> $data
+ */
+
 /** @var \Classes\ResponseConsole $console */
 $console = $data['console'];
 $nextStep = $console->nextStep();

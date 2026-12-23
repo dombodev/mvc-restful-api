@@ -39,19 +39,45 @@ reversed, with integration tests. The response page shows the record's ID.
 - Empty states and error messages replace the blank "User:" and the silent
   redirects. The AJAX table gets real rows.
 
-### 4. Backend tidy — `refactor/backend-tidy`
+### 4. Backend tidy
 
-- Remove commented-out code and `var_dump` leftovers.
-- Escape all output; flash messages for login and register errors.
+Split on 2026-12-23 into four smaller PRs. Items marked "found by reading"
+were not in the original plan and have not been reproduced yet; each starts
+with a failing test.
+
+#### 4.1 Quality gate — `chore/quality-gate`
+
+- `DatabaseTest` reads its credentials from the environment.
+- PHPStan and PHPCS check the paths that exist, and pass.
+- `ops/gate.sh`, `.githooks/pre-push`, and the deny rules in
+  `.claude/settings.json`.
+
+#### 4.2 Token security — `fix/token-trust`
+
 - Close two trust gaps: `refresh_token.php` believes the posted user ID, and
   the JWT sits in hidden form inputs.
 - `Validator::validateForm` checks the CSRF token only when the field is sent, so
   a form without it is accepted. Make it required.
+- Found by reading: a refresh token is accepted as an access token, and an
+  access token can be used to refresh.
+- Found by reading: a malformed token throws an uncaught exception instead of
+  answering 401.
+- Open decision: `ApiController` answers any request with an
+  `X-Requested-With` header without a token, on purpose, for the home page
+  table. Proposed: keep it, but leave emails and IP addresses out.
+
+#### 4.3 Login and register — `fix/login-register`
+
+- Found by reading: a password containing `&`, `<`, `>` or a quote can register
+  but never log in, because only `Login::checkUser` escapes it.
+- Found by reading: the server accepts an invalid email at registration.
+- Flash messages for login and register errors.
+
+#### 4.4 Cleanup — `refactor/backend-tidy`
+
+- Remove commented-out code and `var_dump` leftovers.
+- Escape any output that still isn't.
 - Small config class, so `$_ENV` isn't read all over the code.
-- `DatabaseTest` uses hardcoded credentials and always fails: read them from
-  the environment.
-- `phpstan.neon.dist` and `.phpcs.xml.dist` point at paths that don't exist;
-  fix them, then clear the errors they reveal.
 
 ### 5. README — `docs/readme-refresh`
 

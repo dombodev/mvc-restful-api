@@ -171,26 +171,6 @@ class Login
     }
 
     /**
-     * Create a new Bearer token for the current user
-     * @param array<mixed> $registeredUser
-     * @return array<mixed>
-     */
-    private function createBearerToken(array $registeredUser): array
-    {
-        $tokenPayload = [
-            'id' => $registeredUser['id'],
-            'email' => $registeredUser['email'],
-            'api_key' => $registeredUser['api_key']
-        ];
-
-        // Creating the token  based on the token payload parameters
-        $bearer_token = base64_encode(json_encode($tokenPayload));
-        $registeredUser['bearer_token'] = $bearer_token;
-
-        return $registeredUser;
-    }
-
-    /**
      * Update login user jwt_refresh_token based on the id
      * @param int $id
      * @param string $JWTokenRefresh
@@ -272,7 +252,7 @@ class Login
     /**
      * Get login user based on id
      * @param string $id
-     * @return array{id: int, email: string, jwt_token_refresh: string}
+     * @return list<array{id: int, email: string, jwt_token_refresh: string|null}>
      * @throws \Exception
      */
     public function getUser(string $id): array
@@ -324,7 +304,7 @@ class Login
     /**
      * Get login user based on id
      * @param int $id
-     * @return array{id: int, email: string, jwt_token_refresh: string}
+     * @return list<array{id: int, email: string, jwt_token_refresh: string|null}>
      * @throws \Exception
      */
     public function get(int $id): array

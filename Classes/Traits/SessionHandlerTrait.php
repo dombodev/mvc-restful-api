@@ -9,9 +9,10 @@ trait SessionHandlerTrait
 {
     /**
      * Initializes the session | cookie for the registered user
+     * @param array<mixed> $user
      * @return void
      */
-    public function initUserSession($user): void
+    public function initUserSession(array $user): void
     {
         $_SESSION['user'] = [
             'id' => $user['id'],
@@ -26,9 +27,10 @@ trait SessionHandlerTrait
 
     /**
      * Remove session based on key
+     * @param string $key
      * @return void
      */
-    public function unsetSession($key): void
+    public function unsetSession(string $key): void
     {
         if (isset($_SESSION[$key])) {
             unset($_SESSION[$key]);
@@ -37,9 +39,10 @@ trait SessionHandlerTrait
 
     /**
      * Check if user session is active
-     * @return array|bool
+     * @param array<mixed> $user
+     * @return array<mixed>|bool
      */
-    public function checkUserSession($user): array|bool
+    public function checkUserSession(array $user): array|bool
     {
         if (
             !isset($_SESSION['user']) ||

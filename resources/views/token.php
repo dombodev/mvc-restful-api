@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @var \Classes\View $this
+ * @var array<string, mixed> $user
+ */
+
 [$header, $payload, $signature] = explode('.', $user['jwt_token']);
 $decode = static fn(string $part): array => json_decode(base64_decode(strtr($part, '-_', '+/')), true);
 $host = (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');

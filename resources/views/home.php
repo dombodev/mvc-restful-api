@@ -1,3 +1,10 @@
+<?php
+
+/**
+ * @var \Classes\View $this
+ * @var array<string, mixed>|null $user
+ */
+?>
 <h1>Send a request to the API</h1>
 <p>Pick the parts of the request. The next page shows the raw response and the route it took through the code.</p>
 

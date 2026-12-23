@@ -1,4 +1,10 @@
 <?php
+
+/**
+ * @var \Classes\View $this
+ * @var array<string, mixed> $data
+ */
+
 $notice = $data['notice'] ?? null;
 $noticeFor = function (string $form) use ($notice): void {
     if ($notice === null || $notice['form'] !== $form) {
