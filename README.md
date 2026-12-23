@@ -108,7 +108,7 @@ Once per clone, `git config core.hooksPath .githooks` turns on the hook that blo
 
 ## Running without Docker
 
-Needs PHP 8.2 or newer with `pdo_mysql` and `curl`, Composer, MySQL 8 and Apache with `mod_rewrite`.
+Needs PHP 8.5 or newer with `pdo_mysql`, `curl` and `mbstring`, Composer, MySQL 8 and Apache with `mod_rewrite`.
 
 1. Copy `.env.example` to `.env`, and set `DB_HOST` and `API_URI` to match your server. Every setting
    is explained in the file.

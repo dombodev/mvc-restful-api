@@ -73,6 +73,23 @@ class LoginPagesTest extends TestCase
         $this->assertNotSame($invented, $this->cookie);
     }
 
+    public function testSentRequestShowsTheAnswerAndNoPhpMessage(): void
+    {
+        $this->request('login.php', self::DEMO + ['csrf_token' => $this->openForms()]);
+
+        $body = $this->request('index.php', [
+            'rest_form_method' => 'GET',
+            'rest_form_resource' => 'movies',
+            'rest_form_resource_id' => '',
+            'submit' => 'submit',
+            'csrf_token' => $this->openForms(),
+        ])['body'];
+
+        $this->assertStringContainsString('200 OK', $body);
+        // How PHP prints a warning or a deprecation when APP_ENV is development
+        $this->assertDoesNotMatchRegularExpression('~<b>[A-Z][a-z ]+</b>:.* on line <b>~', $body);
+    }
+
     public function testLogoutEndsTheSession(): void
     {
         $this->request('login.php', self::DEMO + ['csrf_token' => $this->openForms()]);

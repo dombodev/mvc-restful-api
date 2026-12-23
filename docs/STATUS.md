@@ -7,6 +7,8 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `chore/upgrade-php`: PHP 8.6 instead of 8.2, and every Composer package updated,
+  which closes the security advisories against `phpdotenv` 5.6.
 - `fix/session-and-key-change`: a changed `SECRET_KEY` no longer locks anyone out,
   the session cookie is `HttpOnly` and `SameSite=Lax`, and logout ends the session
   and needs its own form.
@@ -32,13 +34,12 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 Every step of [docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md) is
 done. What is left, in the suggested order:
 
-1. **Upgrade:** PHP 8.2 gets no security fixes after 2026-12-31.
-2. **Fix:** wrong passwords are not limited or slowed down.
-3. **Fix:** `login.email` has no unique index, so two sign-ups at the same moment
+1. **Fix:** wrong passwords are not limited or slowed down.
+2. **Fix:** `login.email` has no unique index, so two sign-ups at the same moment
    could share an email. Needs a schema change.
-4. **Feature:** POST and PUT save made-up data. Let them take real, validated input.
-5. **Feature:** lists return every row. Add pagination.
-6. **Docs:** no `AGENTS.md`.
+3. **Feature:** POST and PUT save made-up data. Let them take real, validated input.
+4. **Feature:** lists return every row. Add pagination.
+5. **Docs:** no `AGENTS.md`.
 
 ## Git
 
