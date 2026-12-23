@@ -81,8 +81,6 @@ class Request
         // Get the response header http status code
         $statusCode = curl_getinfo($curlHandle); // partial response header - content_type, url etc...
 
-        curl_close($curlHandle); // close the curl handle
-
         return $result;
     }
 }

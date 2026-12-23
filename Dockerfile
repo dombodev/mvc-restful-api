@@ -1,10 +1,10 @@
-FROM php:8.2-apache
+FROM php:8.6-apache
 
-# unzip lets Composer install packages from dist archives
+# unzip lets Composer install packages from dist archives, libonig builds mbstring
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip \
+    && apt-get install -y --no-install-recommends libonig-dev unzip \
     && rm -rf /var/lib/apt/lists/* \
-    && docker-php-ext-install pdo_mysql \
+    && docker-php-ext-install mbstring pdo_mysql \
     && a2enmod rewrite
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
