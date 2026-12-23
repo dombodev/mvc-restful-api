@@ -1,0 +1,465 @@
+/* The one stylesheet, loaded after Bootstrap. Phone first; see docs/plans/ui-refresh.md */
+:root {
+    --ink: #17264a;
+    --muted: #54617c;
+    --line: #ccd5e4;
+    --tint: #edf2f9;
+    --blue: #234bd0;
+    --blue-dark: #1a3aa6;
+    --ok: #0f6e45;
+    --ok-tint: #dcf3e7;
+    --bad: #a8231c;
+    --bad-tint: #fde7e4;
+    --code: #13203f;
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    --bs-body-color: var(--ink);
+    --bs-body-font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    --bs-link-color: var(--blue);
+    --bs-link-hover-color: var(--blue-dark);
+    --bs-link-color-rgb: 35, 75, 208;
+    --bs-link-hover-color-rgb: 26, 58, 166;
+    --bs-border-color: var(--line);
+    --bs-code-color: var(--ink);
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+:focus-visible {
+    outline: 3px solid #b36b00;
+    outline-offset: 2px;
+}
+
+/* Header and footer */
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.site-name {
+    margin-right: auto;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.site-user {
+    color: var(--muted);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.site-header nav {
+    display: flex;
+    gap: 20px;
+}
+
+.site-header nav a {
+    padding: 8px 0;
+}
+
+.site-header nav a[aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* Text */
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 20px 48px;
+}
+
+h1,
+.as-h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+}
+
+h2 {
+    margin: 36px 0 10px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+h2.as-h1 {
+    margin-top: 0;
+}
+
+main p {
+    max-width: 68ch;
+    margin-bottom: 12px;
+    text-wrap: pretty;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.note {
+    margin: 16px 0;
+    padding: 12px 16px;
+    border-left: 4px solid var(--blue);
+    background: var(--tint);
+}
+
+.note p {
+    margin: 0;
+}
+
+.note-bad {
+    border-color: var(--bad);
+    background: var(--bad-tint);
+}
+
+/* Forms and buttons: Bootstrap's components in this palette */
+.form-label {
+    margin-bottom: 4px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    min-height: 44px;
+    border-color: #7886a3;
+}
+
+.btn {
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 18px;
+    --bs-btn-border-width: 2px;
+    min-height: 44px;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--blue);
+    --bs-btn-border-color: var(--blue);
+    --bs-btn-hover-bg: var(--blue-dark);
+    --bs-btn-hover-border-color: var(--blue-dark);
+    --bs-btn-active-bg: var(--blue-dark);
+    --bs-btn-active-border-color: var(--blue-dark);
+    --bs-btn-disabled-bg: var(--muted);
+    --bs-btn-disabled-border-color: var(--muted);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--blue);
+    --bs-btn-border-color: var(--blue);
+    --bs-btn-hover-bg: var(--blue);
+    --bs-btn-hover-border-color: var(--blue);
+    --bs-btn-active-bg: var(--blue-dark);
+    --bs-btn-active-border-color: var(--blue-dark);
+    --bs-btn-disabled-color: var(--muted);
+    --bs-btn-disabled-border-color: var(--muted);
+}
+
+.btn-link {
+    --bs-btn-padding-x: 0;
+    --bs-btn-font-weight: 400;
+    vertical-align: baseline;
+}
+
+.stack {
+    display: grid;
+    gap: 14px;
+}
+
+.demo-account {
+    margin-top: 12px;
+}
+
+.columns {
+    display: grid;
+    gap: 32px;
+}
+
+.columns > * {
+    min-width: 0;
+}
+
+/* The form, laid out as the request it sends */
+.request-line {
+    display: grid;
+    gap: 14px;
+    margin: 20px 0 10px;
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--tint);
+}
+
+.request-line .form-control,
+.request-line .form-select {
+    font-family: var(--mono);
+}
+
+.request-path {
+    display: none;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 15px;
+}
+
+/* Rows in the database */
+.table-frame {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.table {
+    margin: 0;
+    font-size: 15px;
+}
+
+.table th,
+.table td {
+    padding: 9px 12px;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.table th {
+    background: var(--tint);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Response page */
+.request-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    font-family: var(--mono);
+    font-size: 21px;
+    letter-spacing: 0;
+}
+
+.request-title-path {
+    min-width: 0;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    padding: 7px 11px;
+    border-radius: 5px;
+    font: 600 15px/1 var(--bs-body-font-family);
+}
+
+.status-ok {
+    background: var(--ok-tint);
+    color: var(--ok);
+}
+
+.status-bad {
+    background: var(--bad-tint);
+    color: var(--bad);
+}
+
+.code {
+    margin: 0;
+    padding: 18px;
+    overflow: auto;
+    border-radius: 8px;
+    background: var(--code);
+    color: #e4ebfa;
+    font: 14px/1.6 var(--mono);
+}
+
+.code-tall {
+    max-height: 75vh;
+}
+
+.json-key {
+    color: #9cc0ff;
+}
+
+.json-string {
+    color: #a5e3b8;
+}
+
+.json-literal {
+    color: #ffcf85;
+}
+
+/* "How it works": green up to where the request got, red where it stopped */
+.route {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.route li {
+    position: relative;
+    padding: 0 0 20px 34px;
+}
+
+.route li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 4px;
+    left: 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ok);
+}
+
+.route li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: -6px;
+    left: 10.5px;
+    width: 3px;
+    background: var(--ok);
+}
+
+.route strong,
+.route span {
+    display: block;
+}
+
+.route span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.route .route-stopped::before {
+    border-radius: 3px;
+    background: var(--bad);
+}
+
+.route .route-stopped strong {
+    color: var(--bad);
+}
+
+.route .route-skipped::before {
+    border: 3px solid var(--line);
+    background: #fff;
+}
+
+.route .route-stopped::after,
+.route .route-skipped::after {
+    background: var(--line);
+}
+
+.route .route-skipped strong {
+    color: var(--muted);
+}
+
+/* Token page: each part keeps its colour from the token to its decoded block */
+.countdown {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.countdown-expired {
+    color: var(--bad);
+}
+
+.token {
+    margin: 16px 0;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--tint);
+    font: 15px/1.6 var(--mono);
+    overflow-wrap: anywhere;
+}
+
+.token-header {
+    color: #a3215f;
+}
+
+.token-payload {
+    color: var(--blue);
+}
+
+.token-signature {
+    color: var(--ok);
+}
+
+@media (min-width: 640px) {
+    .columns {
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+    }
+}
+
+@media (min-width: 920px) {
+    main {
+        padding-top: 44px;
+    }
+
+    h1,
+    .as-h1 {
+        font-size: 34px;
+    }
+
+    .request-title {
+        font-size: 24px;
+    }
+
+    .request-line {
+        grid-template-columns: 130px max-content 1fr max-content 110px auto;
+        align-items: end;
+    }
+
+    .request-path {
+        display: block;
+        padding-bottom: 11px;
+    }
+
+    .route {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+    }
+
+    .route li {
+        padding: 30px 16px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    .route li:not(:last-child)::after {
+        top: 10.5px;
+        right: -6px;
+        bottom: auto;
+        left: 12px;
+        width: auto;
+        height: 3px;
+    }
+}

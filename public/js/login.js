@@ -1,57 +1,49 @@
 $(document).ready(function () {
-    // Trigger counter function
-    counter(user.jwt_token_expire);
+    updateCounter();
+    setInterval(updateCounter, 1000);
 
-    /**
-     * Return the current time in seconds, embed into DOM element
-     * @param {string} session_jwt_token_expire passed from the login page on active session
-     */
-    function counter(session_jwt_token_expire)
+    // Show how long the current token is still valid; a refresh changes user.jwt_token_expire
+    function updateCounter()
     {
-        var dateInMillisecs = Date.now();
-        var currentTimeInSecs = Math.round(dateInMillisecs / 1000);
+        var seconds = user.jwt_token_expire - Math.round(Date.now() / 1000);
+        var isExpired = seconds < 0;
 
-        // Keep track of time pased
-        var remainingTimeInSecs = session_jwt_token_expire - currentTimeInSecs;
-        remainingTimeInSecs = remainingTimeInSecs < 0 ? 'expired (generate a new one)' : remainingTimeInSecs + 's';
-        console.log(remainingTimeInSecs);
-
-        // Change the text for valid time
-        $("#counter > strong").text(remainingTimeInSecs);
-
-        // Show the Refresh access token button and hide the Copy button
-        (session_jwt_token_expire - currentTimeInSecs) < 0 ? $("#refresh_token_button").css("display", "block") : $("#refresh_token_button").css("display", "none");
-        (session_jwt_token_expire - currentTimeInSecs) < 0 ? $("#jwt_token_copy").css("display", "none") : $("#jwt_token_copy").css("display", "block");
-
-        setTimeout(function () {
-            counter(session_jwt_token_expire)
-        }, 1000);
+        $("#counter")
+            .toggleClass('countdown-expired', isExpired)
+            .text(isExpired
+                ? 'Expired. Get a new token to keep using the API.'
+                : 'Valid for ' + Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s');
+        $("#jwt_token_copy").prop('disabled', isExpired);
     }
 
     // Copy jwt token string to clipboard
     $("#jwt_token_copy").on('click', function () {
-        var copyText = document.getElementById("jwt_token");
-        var copyText = $("#jwt_token").text();
-
-        // Text placeholder with the token value
+        // navigator.clipboard needs HTTPS or localhost, so select the text of a hidden field instead
         const textArea = document.createElement("textarea");
-        textArea.value = copyText;
-        // Move textarea out of the viewport so it's not visible
+        textArea.value = user.jwt_token;
         textArea.style.position = "absolute";
         textArea.style.left = "-999999px";
         document.body.prepend(textArea);
         textArea.select();
 
+        var copied = false;
         try {
-            document.execCommand('copy');
+            copied = document.execCommand('copy');
         } catch (error) {
             console.error(error);
         } finally {
             textArea.remove();
+            this.focus();
         }
+
+        copied
+            ? showMessage('Token copied.')
+            : showMessage("The browser blocked copying. Select the token above and copy it by hand.", true);
     });
 
-    $('#refresh_token_button').on('click', function (e) {
+    $('#refresh_token_button').on('click', function () {
+        var button = $(this).prop('disabled', true);
+
         $.ajax({
             type: "POST",
             url: "refresh_token.php",
@@ -61,23 +53,53 @@ $(document).ready(function () {
             dataType: "json",
             success: function (response) {
                 if (response.result === 'Signature mismatch') {
-                    $('#jwt_token').text('There is an issue with your access token.');
+                    showMessage("The refresh token isn't valid.", true, true);
                     return;
                 }
 
                 if (response.result === 'Signature expired') {
-                    $('#jwt_token').text('Refresh token has expired - Logout/Login again');
+                    showMessage('The refresh token has expired too.', true, true);
                     return;
                 }
 
-                // Token ok, place the access token in the DOM + show the Refresh token button
-                $('#jwt_token').text(response.result);
-                $("#refresh_token_button").css("display", "block");
+                user.jwt_token = response.result;
+                user.jwt_token_expire = response.exp;
+                showToken(response.result);
+                updateCounter();
+                showMessage('This is a new token. The old one still works until it expires.');
             },
-            error: function (response) {
-                console.log(response);
+            error: function () {
+                showMessage("The server didn't return a new token. Try again.", true);
+            },
+            complete: function () {
+                button.prop('disabled', false);
             }
         });
     });
 
+    // Only the payload differs between two tokens of the same user, and in it only exp
+    function showToken(token)
+    {
+        var parts = token.split('.');
+
+        $("#jwt_token .token-header").text(parts[0]);
+        $("#jwt_token .token-payload").text(parts[1]);
+        $("#jwt_token .token-signature").text(parts[2]);
+        $("#jwt_payload .json-key").filter(function () {
+            return $(this).text() === '"exp"';
+        }).next('.json-literal').text(user.jwt_token_expire);
+    }
+
+    function showMessage(text, isError, needsLogin)
+    {
+        var paragraph = $('<p>').text(text + ' ');
+
+        if (needsLogin) {
+            paragraph.append($('<a href="logout.php">').text('Log out'), ', then log in again.');
+        }
+
+        $("#token_message").empty().append(
+            $('<div class="note">').toggleClass('note-bad', Boolean(isError)).append(paragraph)
+        );
+    }
 });

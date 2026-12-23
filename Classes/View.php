@@ -12,7 +12,7 @@ class View
     }
 
     /**
-     * Render a view
+     * Render a view inside the shared layout
      * @param string $view
      * @param array<mixed> $data
      * @return void View template
@@ -21,23 +21,41 @@ class View
     {
         switch ($view) {
             case 'home':
-                require($this->viewDirectory . 'header.html');
-                require($this->viewDirectory . 'content.php');
-                require($this->viewDirectory . 'footer.html');
+                $title = 'Send a request';
+                $scripts = ['functions.js'];
                 break;
             case 'response':
-                require($this->viewDirectory . 'response/header.html');
-                require($this->viewDirectory . 'response/response.php');
-                require($this->viewDirectory . 'response/footer.html');
+                $title = 'API response';
+                $scripts = [];
+                break;
+            case 'token':
+                $title = 'Your access token';
+                $scripts = ['login.js'];
+                break;
+            case 'account':
+                $title = 'Log in or create an account';
+                $scripts = ['account.js'];
                 break;
             case 'error':
-                require($this->viewDirectory . 'error/header.html');
-                require($this->viewDirectory . 'error/error.html');
-                require($this->viewDirectory . 'error/footer.html');
+                $title = 'Request not sent';
+                $scripts = [];
                 break;
             default:
                 http_response_code(204);
-                break;
+                return;
         }
+
+        // The layout requires $template and reads $title, $scripts, $user and $data
+        $user = $_SESSION['user'] ?? null;
+        $template = $this->viewDirectory . $view . '.php';
+        require($this->viewDirectory . 'layout.php');
+    }
+
+    /**
+     * Escape a value for HTML text and quoted attributes
+     */
+    public function escape(string|int|null $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES);
     }
 }

@@ -29,21 +29,26 @@ class AppController
         if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit']) && $_POST['submit'] == 'submit') {
             // Validate the form before sending to the API
             $validatedForm = Validator::validateForm($_POST);
-            if ($validatedForm === null) {
-                echo $this->view->render('error');
-                exit();
+            if (!isset($validatedForm['rest_form_method'], $validatedForm['rest_form_resource'])) {
+                http_response_code(400);
+                $this->view->render('error');
+                return;
             }
 
             ### API request to ApiSimulatedURI/index, {Request object} => then use the ApiController for routing
             $apiResponse = $this->request->execute($validatedForm);
 
-            // Render the view with the response data
-            $this->view->render(
-                'response',
-                json_decode($apiResponse, true)
-            );
+            // Render the view with the request and the API's answer to it
+            $this->view->render('response', [
+                'console' => new ResponseConsole(
+                    $validatedForm['rest_form_method'],
+                    $validatedForm['rest_form_resource'],
+                    $validatedForm['rest_form_resource_id'] ?? null,
+                    is_string($apiResponse) ? $apiResponse : false
+                ),
+            ]);
         } else {
-            echo $this->view->render('home');
+            $this->view->render('home');
         }
     }
 }

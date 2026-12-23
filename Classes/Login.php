@@ -261,7 +261,7 @@ class Login
         // Update the user refresh token and then return false, so it only fails once
         $JWTokenRefreshPayload = [
             'sub' => $user['id'],
-            'exp' => time() + 240 // 4 mins
+            'exp' => time() + 1800 // 30 mins, must outlive the 5 min access token
         ];
 
         $JWTokenRefresh = $this->jwtCodec->encode($JWTokenRefreshPayload);
