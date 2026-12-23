@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Classes;
 
 /**
- * Messages for the codes that login.php and register.php redirect with
+ * Flash messages: login.php and register.php store a code before redirecting,
+ * and the next page shows its message once
  */
 class AccountNotice
 {
@@ -24,21 +25,32 @@ class AccountNotice
         ],
         'registered' => ['login', false, 'Your account is ready. Log in to get a token.'],
         'email_taken' => ['signup', true, 'That email already has an account. Log in instead.'],
+        'invalid_username' => ['signup', true, 'Enter a user name of up to 255 characters.'],
+        'invalid_email' => ['signup', true, "That isn't a valid email address."],
+        'empty_password' => ['signup', true, 'Enter a password.'],
         'db_error' => ['signup', true, "The account couldn't be saved. Try again."],
     ];
 
+    public static function flash(string $code): void
+    {
+        $_SESSION['notice'] = $code;
+    }
+
     /**
-     * @param array<mixed> $query
+     * Take the stored message, so a reload doesn't show it again
      * @return array{form: string, isError: bool, text: string}|null
      */
-    public static function fromQuery(array $query): ?array
+    public static function pull(): ?array
     {
-        foreach (self::NOTICES as $code => [$form, $isError, $text]) {
-            if (isset($query[$code])) {
-                return ['form' => $form, 'isError' => $isError, 'text' => $text];
-            }
+        $code = $_SESSION['notice'] ?? '';
+        unset($_SESSION['notice']);
+
+        if (!isset(self::NOTICES[$code])) {
+            return null;
         }
 
-        return null;
+        [$form, $isError, $text] = self::NOTICES[$code];
+
+        return ['form' => $form, 'isError' => $isError, 'text' => $text];
     }
 }

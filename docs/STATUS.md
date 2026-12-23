@@ -7,6 +7,8 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `fix/login-register`: any password that registers can also log in, bad sign-up
+  fields are refused with a message, and messages show once from the session.
 - `fix/token-trust`: a new access token comes only from the refresh token in the
   user's own session, access and refresh tokens are no longer interchangeable,
   the CSRF token is required, and no token sits in the request form.
@@ -17,12 +19,10 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Next
 
-Step 4.3, login and register, on `fix/login-register`. Read
-[docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md). Model: Opus,
-high effort.
+Step 4.4, cleanup, on `refactor/backend-tidy`. Read
+[docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md). Model: Sonnet.
 
-Opening line: "Start step 4.3 of docs/plans/portfolio-refresh.md, login and
-register."
+Opening line: "Start step 4.4 of docs/plans/portfolio-refresh.md, cleanup."
 
 ## Parked
 

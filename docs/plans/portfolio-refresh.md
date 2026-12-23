@@ -41,8 +41,8 @@ reversed, with integration tests. The response page shows the record's ID.
 
 ### 4. Backend tidy
 
-Split on 2026-12-23 into four smaller PRs. Items marked "found by reading"
-were not in the original plan; each starts with a failing test.
+Split on 2026-12-23 into four smaller PRs. The bugs below that
+weren't in the original plan each started with a failing test.
 
 #### 4.1 Quality gate — `chore/quality-gate`
 
@@ -65,9 +65,10 @@ were not in the original plan; each starts with a failing test.
 
 #### 4.3 Login and register — `fix/login-register`
 
-- Found by reading: a password containing `&`, `<`, `>` or a quote can register
-  but never log in, because only `Login::checkUser` escapes it.
-- Found by reading: the server accepts an invalid email at registration.
+- A password containing `&`, `<`, `>` or a quote, or an email with an
+  apostrophe, could register but never log in: only `Login::checkUser` escaped
+  it.
+- The server accepted an invalid email at registration.
 - Flash messages for login and register errors.
 
 #### 4.4 Cleanup — `refactor/backend-tidy`

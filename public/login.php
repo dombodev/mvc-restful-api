@@ -2,6 +2,7 @@
 
 require(__DIR__ . '/../config/bootstrap.php');
 
+use Classes\AccountNotice;
 use Classes\Login;
 use Classes\View;
 
@@ -11,7 +12,8 @@ use Classes\View;
 if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     // Check session data for the user
     if (!isset($_SESSION['user'])) {
-        header('Location: register.php?no_session');
+        AccountNotice::flash('no_session');
+        header('Location: register.php');
         exit();
     }
 
@@ -19,7 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
     if ($user === []) {
         unset($_SESSION['user']);
-        header('Location: register.php?no_such_user');
+        AccountNotice::flash('no_such_user');
+        header('Location: register.php');
         exit();
     }
 }
@@ -28,18 +31,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $userStatus = $login->checkUser();
 
-    if ($userStatus === null) {
-        header('Location: register.php?email_not_exist');
-        exit();
-    }
+    $refusal = match ($userStatus) {
+        null => 'email_not_exist',
+        false => 'wrong_notvalid_credentials',
+        -1 => 'no_valid_refresh_token',
+        default => null,
+    };
 
-    if ($userStatus === false) { // check user credentials, and init session
-        header('Location: register.php?wrong_notvalid_credentials');
-        exit();
-    }
-
-    if ($userStatus === -1) { // check user credentials, and init session
-        header('Location: register.php?no_valid_refresh_token');
+    if ($refusal !== null) {
+        AccountNotice::flash($refusal);
+        header('Location: register.php');
         exit();
     }
 
