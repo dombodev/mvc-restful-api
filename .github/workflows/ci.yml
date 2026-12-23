@@ -1,0 +1,29 @@
+name: CI
+
+# Not on push: that would repeat what the pull request just ran. The weekly run
+# catches breakage from outside the repo, such as a new base image.
+on:
+  pull_request:
+  schedule:
+    - cron: '20 5 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # One job, not one per check: the gate itself runs them side by side in the
+  # app's own containers and names each one that fails.
+  gate:
+    name: Code style, static analysis, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ops/gate.sh

@@ -1,7 +1,6 @@
 #!/bin/sh
 # Local gate: code style, static analysis and tests, on the working tree as it
-# is now (workflow.md §6). There is no CI workflow yet; when one is added, it
-# runs these same checks in this order.
+# is now (workflow.md §6). .github/workflows/ci.yml runs this same script.
 # Never touches the dev database: a throwaway stack starts with its own MySQL,
 # kept in memory and seeded from _mysql/, and is removed at the end.
 set -eu
