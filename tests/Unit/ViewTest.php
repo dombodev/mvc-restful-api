@@ -57,6 +57,14 @@ class ViewTest extends TestCase
         }
     }
 
+    public function testTokensStayOutOfThePages(): void
+    {
+        $this->logIn('demo@example.test');
+
+        $this->assertStringNotContainsString($_SESSION['user']['jwt_token'], $this->render('home'));
+        $this->assertStringNotContainsString('refresh-token-value', $this->render('token'));
+    }
+
     public function testInvalidFormPrintsNothingItself(): void
     {
         $this->expectOutputString('');
@@ -84,7 +92,7 @@ class ViewTest extends TestCase
             'registered' => '2024-06-05 12:00:00',
             'jwt_token' => (new JWTCodec('test-key'))->encode(['sub' => 1, 'email' => $email, 'exp' => $expires]),
             'jwt_token_expire' => $expires,
-            'jwt_token_refresh' => 'a.b.c',
+            'jwt_token_refresh' => 'refresh-token-value',
         ];
     }
 }

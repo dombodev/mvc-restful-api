@@ -47,9 +47,6 @@ $(document).ready(function () {
         $.ajax({
             type: "POST",
             url: "refresh_token.php",
-            data: {
-                "userSession": user
-            },
             dataType: "json",
             success: function (response) {
                 if (response.result === 'Signature mismatch') {
@@ -68,7 +65,12 @@ $(document).ready(function () {
                 updateCounter();
                 showMessage('This is a new token. The old one still works until it expires.');
             },
-            error: function () {
+            error: function (request) {
+                if (request.status === 401) {
+                    showMessage('Your session has ended.', true, true);
+                    return;
+                }
+
                 showMessage("The server didn't return a new token. Try again.", true);
             },
             complete: function () {

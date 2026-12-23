@@ -221,6 +221,7 @@ class Login
         $JWTokenPayload = [
             'sub' => $user['id'],
             'email' => $user['email'],
+            'type' => 'access',
             'exp' => time() + 300
         ];
 
@@ -241,12 +242,37 @@ class Login
         // Update the user refresh token and then return false, so it only fails once
         $JWTokenRefreshPayload = [
             'sub' => $user['id'],
+            'type' => 'refresh',
             'exp' => time() + 1800 // 30 mins, must outlive the 5 min access token
         ];
 
         $JWTokenRefresh = $this->jwtCodec->encode($JWTokenRefreshPayload);
 
         return $JWTokenRefresh;
+    }
+
+    /**
+     * Give the logged in user a new access token for the refresh token in their session
+     * @param array<mixed> $user
+     * @return array{jwt_token: string, jwt_token_expire: int}|string the token, or why it was refused
+     */
+    public function refreshUserJWT(array $user): array|string
+    {
+        try {
+            $payload = $this->jwtCodec->decode((string) $user['jwt_token_refresh']);
+        } catch (\Exception) {
+            return 'Signature mismatch';
+        }
+
+        if (is_string($payload)) {
+            return $payload;
+        }
+
+        if (($payload['type'] ?? null) !== 'refresh' || $payload['sub'] !== $user['id']) {
+            return 'Signature mismatch';
+        }
+
+        return $this->generateUserJWT($user);
     }
 
     /**
@@ -282,6 +308,11 @@ class Login
         $registeredUserRefreshToken = $registeredUser['jwt_token_refresh'] === null
             ? 'Signature expired'
             : $this->jwtCodec->decode($registeredUser['jwt_token_refresh']);
+
+        // Saved before tokens had a type: replace it like an expired one
+        if (is_array($registeredUserRefreshToken) && !isset($registeredUserRefreshToken['type'])) {
+            $registeredUserRefreshToken = 'Signature expired';
+        }
 
         // No valid refresh token
         if ($registeredUserRefreshToken === 'Signature mismatch') {
@@ -320,14 +351,5 @@ class Login
         $stmt->execute();
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
-    }
-
-    /**
-     * Work with the JWCodec directly or refactor the refresh token methods
-     * @return JWTCodec
-     */
-    public function getJWC(): JWTCodec
-    {
-        return $this->jwtCodec;
     }
 }

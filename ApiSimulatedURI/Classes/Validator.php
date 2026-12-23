@@ -16,6 +16,10 @@ class Validator
         $validated = [];
 
         foreach ($request as $input => $value) {
+            if (!is_string($value)) {
+                return null;
+            }
+
             $value = htmlspecialchars($value);
 
             try {
@@ -51,22 +55,14 @@ class Validator
                     }
 
                     $validated[$input] = $value;
-                } elseif (
-                    $input == 'api_key' ||
-                    $input == 'email' ||
-                    $input == 'bearer_token' ||
-                    $input == 'jwt_token'
-                ) { // the hidden fields for authentication, based on the SESSION
-                    $validated[$input] = $value;
                 }
             } catch (\Exception) {
                 return null;
             }
-
-            // $validated[$input] = $value;
         }
 
-        return $validated;
+        // A form that leaves the token out is as untrusted as one with a wrong token
+        return isset($validated['csrf_token']) ? $validated : null;
     }
 
     /**

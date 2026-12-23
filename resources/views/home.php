@@ -49,9 +49,6 @@
             name="rest_form_resource_id" aria-describedby="request_help">
     </div>
     <input type="hidden" name="csrf_token" value="<?= $this->escape($_SESSION['csrf_token'] ?? '') ?>">
-    <input type="hidden" name="api_key" value="<?= $this->escape($user['api_key'] ?? '') ?>">
-    <input type="hidden" name="email" value="<?= $this->escape($user['email'] ?? '') ?>">
-    <input type="hidden" name="jwt_token" value="<?= $this->escape($user['jwt_token'] ?? '') ?>">
     <button class="btn btn-primary" type="submit" name="submit" value="submit">Send request</button>
 </form>
 <p class="muted" id="request_help">Leave the ID empty to list everything. POST and PUT write sample data the API

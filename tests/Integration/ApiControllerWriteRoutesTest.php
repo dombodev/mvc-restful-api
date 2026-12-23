@@ -24,7 +24,7 @@ class ApiControllerWriteRoutesTest extends TestCase
     protected function setUp(): void
     {
         $authentication = $this->createStub(Authentication::class);
-        $authentication->method('authJWToken')->willReturn(['sub' => 1]);
+        $authentication->method('authJWToken')->willReturn(['sub' => 1, 'type' => 'access']);
 
         $this->apiController = new ApiController($authentication);
 

@@ -42,8 +42,7 @@ reversed, with integration tests. The response page shows the record's ID.
 ### 4. Backend tidy
 
 Split on 2026-12-23 into four smaller PRs. Items marked "found by reading"
-were not in the original plan and have not been reproduced yet; each starts
-with a failing test.
+were not in the original plan; each starts with a failing test.
 
 #### 4.1 Quality gate — `chore/quality-gate`
 
@@ -58,13 +57,11 @@ with a failing test.
   the JWT sits in hidden form inputs.
 - `Validator::validateForm` checks the CSRF token only when the field is sent, so
   a form without it is accepted. Make it required.
-- Found by reading: a refresh token is accepted as an access token, and an
-  access token can be used to refresh.
-- Found by reading: a malformed token throws an uncaught exception instead of
-  answering 401.
-- Open decision: `ApiController` answers any request with an
-  `X-Requested-With` header without a token, on purpose, for the home page
-  table. Proposed: keep it, but leave emails and IP addresses out.
+- A refresh token was accepted as an access token, and an access token could
+  refresh. Both now carry a `type` claim.
+- A malformed token threw an uncaught exception; it now answers 401.
+- Decided 2026-12-23: the home page table stays readable without a token (any
+  request with an `X-Requested-With` header), without emails and IP addresses.
 
 #### 4.3 Login and register — `fix/login-register`
 
