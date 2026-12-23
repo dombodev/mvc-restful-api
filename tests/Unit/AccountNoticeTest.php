@@ -23,6 +23,8 @@ class AccountNoticeTest extends TestCase
             'no_valid_refresh_token' => ['no_valid_refresh_token', 'login', true],
             'registered' => ['registered', 'login', false],
             'email_taken' => ['email_taken', 'signup', true],
+            'login_form_expired' => ['login_form_expired', 'login', true],
+            'signup_form_expired' => ['signup_form_expired', 'signup', true],
             'invalid_username' => ['invalid_username', 'signup', true],
             'invalid_email' => ['invalid_email', 'signup', true],
             'empty_password' => ['empty_password', 'signup', true],

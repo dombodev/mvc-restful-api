@@ -13,6 +13,8 @@ class AccountNotice
     // Used for both causes, so logging in doesn't reveal which emails have an account
     private const NO_MATCH = "That email and password don't match. Check both and try again.";
 
+    private const FORM_EXPIRED = 'Your session had ended, so nothing was sent. Try again.';
+
     private const NOTICES = [
         'no_session' => ['login', true, 'Log in first to see your token.'],
         'no_such_user' => ['login', true, 'That account no longer exists. Log in with another one.'],
@@ -25,6 +27,8 @@ class AccountNotice
         ],
         'registered' => ['login', false, 'Your account is ready. Log in to get a token.'],
         'email_taken' => ['signup', true, 'That email already has an account. Log in instead.'],
+        'login_form_expired' => ['login', true, self::FORM_EXPIRED],
+        'signup_form_expired' => ['signup', true, self::FORM_EXPIRED],
         'invalid_username' => ['signup', true, 'Enter a user name of up to 255 characters.'],
         'invalid_email' => ['signup', true, "That isn't a valid email address."],
         'empty_password' => ['signup', true, 'Enter a password.'],

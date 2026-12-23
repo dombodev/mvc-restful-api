@@ -80,12 +80,12 @@ class Validator
 
     /**
      * Check the CSRF token validity
-     * @param string $token
+     * @param mixed $token
      * @return bool|string
      */
     public static function checkCSRFToken($token): bool|string
     {
-        if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        if (!isset($_SESSION['csrf_token']) || !is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
             return false;
         }
 
