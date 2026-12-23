@@ -36,7 +36,13 @@ class AppController
             }
 
             ### API request to ApiSimulatedURI/index, {Request object} => then use the ApiController for routing
-            $apiResponse = $this->request->execute($validatedForm);
+            // The credentials come from the session, never from the form
+            $apiResponse = $this->request->execute($validatedForm + [
+                'rest_form_resource_id' => null,
+                'api_key' => $_SESSION['user']['api_key'] ?? '',
+                'email' => $_SESSION['user']['email'] ?? '',
+                'jwt_token' => $_SESSION['user']['jwt_token'] ?? '',
+            ]);
 
             // Render the view with the request and the API's answer to it
             $this->view->render('response', [

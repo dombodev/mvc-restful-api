@@ -7,21 +7,22 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `fix/token-trust`: a new access token comes only from the refresh token in the
+  user's own session, access and refresh tokens are no longer interchangeable,
+  the CSRF token is required, and no token sits in the request form.
 - `chore/quality-gate`: PHPStan, PHPCS and all tests pass; the gate, the
   pre-push hook and the deny rules exist, so a session can ship this repo.
 - `feature/ui-refresh`: one layout and stylesheet, a response console, a decoded
   token page. Design: [docs/plans/ui-refresh.md](plans/ui-refresh.md).
-- `fix/write-routes`: POST, PUT, and DELETE work again, with integration tests.
 
 ## Next
 
-Step 4.2, token security, on `fix/token-trust`. Read
+Step 4.3, login and register, on `fix/login-register`. Read
 [docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md). Model: Opus,
-high effort. It needs one decision first: what the home page table may show
-without a token.
+high effort.
 
-Opening line: "Start step 4.2 of docs/plans/portfolio-refresh.md, token
-security."
+Opening line: "Start step 4.3 of docs/plans/portfolio-refresh.md, login and
+register."
 
 ## Parked
 

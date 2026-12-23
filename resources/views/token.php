@@ -7,6 +7,8 @@
 
 [$header, $payload, $signature] = explode('.', $user['jwt_token']);
 $decode = static fn(string $part): array => json_decode(base64_decode(strtr($part, '-_', '+/')), true);
+// The refresh token stays in the session
+$shown = array_intersect_key($user, ['jwt_token' => true, 'jwt_token_expire' => true]);
 $host = (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
 ?>
 <h1>Your access token</h1>
@@ -41,5 +43,5 @@ $host = (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVE
   <?= $this->escape($host) ?>/ApiSimulatedURI/movies/1</pre>
 
 <script>
-    var user = <?= json_encode($user, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var user = <?= json_encode($shown, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>

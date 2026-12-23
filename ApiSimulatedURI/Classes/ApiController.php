@@ -38,7 +38,20 @@ class ApiController
     {
         // return $this->authentication->authHttpRequest(); // #1 using http-x-headers
         // return $this->authentication->authBearerHttpAuthorization(); // #2  using bearer authentication headers
-        return $this->authentication->authJWToken(); // #3  using bearer authentication headers jwt token
+
+        // #3  using bearer authentication headers jwt token
+        try {
+            $token = $this->authentication->authJWToken();
+        } catch (\Exception) {
+            return false; // not even shaped like a JWT
+        }
+
+        // A refresh token has a valid signature too, but it only buys a new access token
+        if (is_array($token) && ($token['type'] ?? null) !== 'access') {
+            return false;
+        }
+
+        return $token;
     }
 
     /**
@@ -188,8 +201,13 @@ class ApiController
     {
         switch ($requestData['ajax_rest_form_resource']) {
             case 'users':
-                $users = $this->user->getAll();
-                return $users;
+                // Anyone can read this table without a token, so no contact data in it
+                $hidden = ['email' => true, 'ip_address' => true];
+
+                return array_map(
+                    static fn(array $user): array => array_diff_key($user, $hidden),
+                    $this->user->getAll()
+                );
             case 'movies':
                 $movie = $this->movie->getAll();
                 return $movie;
