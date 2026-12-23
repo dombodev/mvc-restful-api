@@ -14,7 +14,7 @@ portfolio, while the original handmade work stays as visible as possible.
 
 ## Steps
 
-One branch and one GitHub PR per step, straight into `master`.
+One branch and one GitHub PR per step, straight into `main`.
 
 ### 1. Runs anywhere — `chore/run-anywhere`
 
