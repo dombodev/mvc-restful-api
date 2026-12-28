@@ -27,7 +27,8 @@ class AccountNoticeTest extends TestCase
             'invalid_username' => ['invalid_username', 'signup', true],
             'invalid_email' => ['invalid_email', 'signup', true],
             'empty_password' => ['empty_password', 'signup', true],
-            'db_error' => ['db_error', 'signup', true],
+            'login_blocked' => ['login_blocked', 'login', true],
+            'signup_blocked' => ['signup_blocked', 'signup', true],
         ];
     }
 

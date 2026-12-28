@@ -23,6 +23,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     $login = new Login();
+
+    // With an existing account this form logs in, so guessing is limited here too
+    if ($login->isRegistered() && !$login->countAttempt()) {
+        AccountNotice::flash('signup_blocked');
+        header('Location: register.php');
+        exit();
+    }
+
     $userStatus = $login->checkUser();
 
     if ($userStatus === null) {
@@ -36,7 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             exit();
         }
 
-        AccountNotice::flash('db_error');
+        AccountNotice::flash('email_taken');
         header('Location: register.php');
         exit();
     }

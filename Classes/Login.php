@@ -11,12 +11,14 @@ class Login
 
     private \PDO $databaseConnection;
     private JWTCodec $jwtCodec;
+    private LoginAttempts $attempts;
     public function __construct()
     {
         $database = Config::database();
         $this->databaseConnection = $database->getConnection();
 
         $this->jwtCodec = new JWTCodec(Config::get('SECRET_KEY'));
+        $this->attempts = new LoginAttempts($this->databaseConnection);
     }
 
     /**
@@ -41,6 +43,28 @@ class Login
         return $result;
     }
 
+    /**
+     * Count a try for the email in the form. Call it before checkUser() wherever that can log in.
+     * @return bool false when there were too many, and the password must not be checked
+     */
+    public function countAttempt(): bool
+    {
+        return $this->attempts->count($this->submittedEmail());
+    }
+
+    /**
+     * Check if the email in the form has an account
+     */
+    public function isRegistered(): bool
+    {
+        return is_array($this->checkEmail($this->submittedEmail()));
+    }
+
+    private function submittedEmail(): string
+    {
+        return is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
+    }
+
      /**
      * Check if user email is registered, and credentials are valid
      * @return bool|null
@@ -49,7 +73,7 @@ class Login
     {
         // Compared as typed: escaping belongs to output, and save() stores them unescaped
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-        $email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
+        $email = $this->submittedEmail();
 
         // Verify email and get the user information
         $registered = $this->checkEmail($email);
@@ -57,6 +81,7 @@ class Login
 
         if (!is_null($registered)) {
             if (password_verify($password, $registered['password'])) {
+                $this->attempts->clear($email);
                 $userSession = $this->checkUserSession($registered); // user session for the logged/registered user
 
                 // no session
@@ -136,7 +161,7 @@ class Login
 
     /**
      * Save registered user to login table
-     * @return bool
+     * @return bool false when another sign-up took the email first
      */
     public function save(): bool
     {
@@ -157,21 +182,27 @@ class Login
         $stmt->bindValue(":api_key", $api_key, \PDO::PARAM_STR);
         $stmt->bindValue(":created_at", $date, \PDO::PARAM_STR);
 
-        $stmt->execute(); // save the user
+        try {
+            $stmt->execute(); // save the user
+        } catch (\PDOException $exception) {
+            // 1062: duplicate entry, and the email is the only unique value
+            if (($exception->errorInfo[1] ?? null) === 1062) {
+                return false;
+            }
+
+            throw $exception;
+        }
 
         // The ID of this insert, not of whichever row is newest by now
         $id = (int) $this->databaseConnection->lastInsertId();
         $JWTokenRefresh = $this->generateUserJWTRefresh(['id' => $id]);
 
         // Store the refresh token only in the  database
-        $updateJWT = $this->updateJWT($id, $JWTokenRefresh);
+        $this->updateJWT($id, $JWTokenRefresh);
+        // Tries from before the account existed must not block its first login
+        $this->attempts->clear($_POST["email"]);
 
-        if ($updateJWT) {
-            return true;
-        }
-
-        // db save failed
-        return false;
+        return true;
     }
 
     /**

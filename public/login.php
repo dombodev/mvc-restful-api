@@ -36,6 +36,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit();
     }
 
+    if (!$login->countAttempt()) {
+        AccountNotice::flash('login_blocked');
+        header('Location: register.php');
+        exit();
+    }
+
     $userStatus = $login->checkUser();
 
     $refusal = match ($userStatus) {
