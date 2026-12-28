@@ -3,7 +3,6 @@
 services:
   api_php_apache:
     image: api_php_apache_gate
-    container_name: !reset null
     restart: "no"
     env_file: !override
       - .env.example
@@ -12,7 +11,6 @@ services:
     volumes: !reset []
 
   mysql:
-    container_name: !reset null
     restart: "no"
     volumes: !reset []
     # In memory, freshly seeded on every run

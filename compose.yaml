@@ -3,8 +3,6 @@ name: mvc_rest_api
 services:
   api_php_apache:
     build: .
-    image: api_php_apache
-    container_name: api_php_apache_container
     restart: unless-stopped
     env_file: .env
     ports:
@@ -26,7 +24,6 @@ services:
 
   mysql:
     build: ./_mysql
-    container_name: api_mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
