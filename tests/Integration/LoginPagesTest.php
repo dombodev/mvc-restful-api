@@ -5,19 +5,30 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use Classes\Config;
+use Classes\LoginAttempts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Logs in to the running app over HTTP, because the session ID only shows in
- * the cookie. Uses the demo account and creates no rows.
+ * the cookie. Uses the demo account; the only rows it adds are counted login
+ * attempts, which it removes again.
  */
 class LoginPagesTest extends TestCase
 {
     private const DEMO = ['email' => 'demo@example.test', 'password' => 'demo-password'];
 
+    private const NOBODY = 'nobody@example.test';
+
     private string $cookie = '';
     private string $setCookie = '';
+
+    protected function tearDown(): void
+    {
+        $attempts = new LoginAttempts(Config::database()->getConnection());
+        $attempts->clear(self::DEMO['email']);
+        $attempts->clear(self::NOBODY);
+    }
 
     public function testLoginChangesTheSessionId(): void
     {
@@ -111,6 +122,35 @@ class LoginPagesTest extends TestCase
             $this->assertSame('index.php', $this->request('logout.php', $form)['location']);
             $this->assertStringContainsString('Your access token', $this->request('login.php')['body']);
         }
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function guessedForms(): array
+    {
+        return [
+            'login' => ['login.php', self::DEMO['email']],
+            'login without an account' => ['login.php', self::NOBODY],
+            // It logs in when the account exists, so it could be used for guessing too
+            'sign-up' => ['register.php', self::DEMO['email']],
+        ];
+    }
+
+    #[DataProvider('guessedForms')]
+    public function testGuessingIsBlockedEvenOnceThePasswordIsRight(string $page, string $email): void
+    {
+        $form = ['username' => 'demo', 'email' => $email, 'csrf_token' => $this->openForms()];
+
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->request($page, $form + ['password' => 'wrong']);
+            $this->assertStringNotContainsString('Too many tries', $this->request('register.php')['body']);
+        }
+
+        $answer = $this->request($page, $form + ['password' => self::DEMO['password']]);
+
+        $this->assertSame('register.php', $answer['location']);
+        $this->assertStringContainsString('Too many tries', $this->request('register.php')['body']);
     }
 
     /**

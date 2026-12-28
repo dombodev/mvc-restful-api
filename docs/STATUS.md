@@ -7,6 +7,9 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 
 ## Done
 
+- `fix/login-limit-unique-email`: five wrong passwords block an email for 15 minutes,
+  in the login and the sign-up form, and `login.email` is unique. Databases from before
+  2026-12-28 need `_mysql/migrations/2026-12-28_login_limits.sql`.
 - `fix/container-names`: containers and the image are named after the Compose
   project, so this app runs next to others that used the same fixed names.
 - `chore/upgrade-php`: PHP 8.6 instead of 8.2, and every Composer package updated,
@@ -36,12 +39,9 @@ shares one responsive layout, and `ops/gate.sh` checks style, types and tests.
 Every step of [docs/plans/portfolio-refresh.md](plans/portfolio-refresh.md) is
 done. What is left, in the suggested order:
 
-1. **Fix:** wrong passwords are not limited or slowed down.
-2. **Fix:** `login.email` has no unique index, so two sign-ups at the same moment
-   could share an email. Needs a schema change.
-3. **Feature:** POST and PUT save made-up data. Let them take real, validated input.
-4. **Feature:** lists return every row. Add pagination.
-5. **Docs:** no `AGENTS.md`.
+1. **Feature:** POST and PUT save made-up data. Let them take real, validated input.
+2. **Feature:** lists return every row. Add pagination.
+3. **Docs:** no `AGENTS.md`.
 
 ## Git
 

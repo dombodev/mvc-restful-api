@@ -15,6 +15,8 @@ class AccountNotice
 
     private const FORM_EXPIRED = 'Your session had ended, so nothing was sent. Try again.';
 
+    private const BLOCKED = 'Too many tries with that email. Wait 15 minutes, then try again.';
+
     private const NOTICES = [
         'no_session' => ['login', true, 'Log in first to see your token.'],
         'no_such_user' => ['login', true, 'That account no longer exists. Log in with another one.'],
@@ -24,10 +26,11 @@ class AccountNotice
         'email_taken' => ['signup', true, 'That email already has an account. Log in instead.'],
         'login_form_expired' => ['login', true, self::FORM_EXPIRED],
         'signup_form_expired' => ['signup', true, self::FORM_EXPIRED],
+        'login_blocked' => ['login', true, self::BLOCKED],
+        'signup_blocked' => ['signup', true, self::BLOCKED],
         'invalid_username' => ['signup', true, 'Enter a user name of up to 255 characters.'],
         'invalid_email' => ['signup', true, "That isn't a valid email address."],
         'empty_password' => ['signup', true, 'Enter a password.'],
-        'db_error' => ['signup', true, "The account couldn't be saved. Try again."],
     ];
 
     public static function flash(string $code): void

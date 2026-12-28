@@ -8,6 +8,7 @@ written from scratch, to show how those parts work.
 
 - **CRUD API** for two resources, `users` and `movies`, with real HTTP methods and status codes
 - **JWT authorization** with short-lived access tokens and a refresh token kept in the session
+- **Limited password guessing**: five tries per email, then a 15 minute wait
 - **A web console** that sends real cURL requests to the API and shows how far each one got
 - **Tests and static analysis** in one command, against a real MySQL
 
@@ -28,6 +29,12 @@ docker compose up --build
 
 Source edits show on refresh; rerun with `--build` after changing Composer dependencies. The
 database is seeded on first start only, so changing `DB_*` later needs a fresh `api_mysql` volume.
+
+A database from before 2026-12-28 needs one update, which first explains how to check for duplicate emails:
+
+```bash
+docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < _mysql/migrations/2026-12-28_login_limits.sql
+```
 
 ## How it works
 
@@ -52,7 +59,7 @@ flowchart TD
 | `Classes/` | The web app: controller, views, cURL client, login |
 | `resources/views/` | One shared layout and a template per page |
 | `ApiSimulatedURI/` | The API: front controller, token check, models |
-| `_mysql/` | Database image and seed data |
+| `_mysql/` | Database image, seed data, and `migrations/` for databases created earlier |
 
 The response page draws the same route for the request you just sent, and marks where it stopped if
 it was refused.
@@ -112,7 +119,7 @@ Needs PHP 8.5 or newer with `pdo_mysql`, `curl` and `mbstring`, Composer, MySQL 
 
 1. Copy `.env.example` to `.env`, and set `DB_HOST` and `API_URI` to match your server. Every setting
    is explained in the file.
-2. Import the `.sql` file from `_mysql/` into your database.
+2. Import the `.sql` file directly in `_mysql/`, not the ones in `migrations/`, into your database.
 3. Run `composer install`.
 4. Point Apache at the project folder, with `AllowOverride All`.
 
